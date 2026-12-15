@@ -254,7 +254,7 @@ export function HeroBubble({ text }: { text: string }) {
 
 type Ai = { working: string; done: string };
 type Screen =
-  | { kind: "progress"; title: string; sub: string; ai: Ai; steps: { name: string; state: "done" | "now" | "next" }[] }
+  | { kind: "clients"; title: string; sub: string; ai: Ai; chart: { label: string; value: string; bars: number[] }; people: { name: string; detail: string; tag: string; tone: "new" | "vip" | "back" }[] }
   | {
       kind: "crm";
       title: string;
@@ -375,21 +375,32 @@ function AppShell({
 }
 
 export function SystemScreen({ screen }: { screen: Screen }) {
-  if (screen.kind === "progress") {
-    // an app being built: what is ready is ticked, the part being built now has live dots, the next one waits
-    const last = screen.steps.length;
-    const label = `דוגמה למערכת בבנייה, ${screen.title}: ${screen.steps.map((s) => `${s.name} (${s.state === "done" ? "מוכן" : s.state === "now" ? "בונים עכשיו" : "הבא"})`).join(" · ")}`;
+  if (screen.kind === "clients") {
+    // a customer system: this month's visits as a small chart, then the people with a tag each
+    const last = screen.people.length + 1;
+    const max = Math.max(...screen.chart.bars);
+    const label = `דוגמה למערכת לקוחות, ${screen.title}: ${screen.chart.label} ${screen.chart.value}. ${screen.people.map((c) => `${c.name}, ${c.detail}, ${c.tag}`).join(" · ")}`;
     return (
-      <AppShell kind="progress" title={screen.title} sub={screen.sub} ai={screen.ai} last={last} tabs={["list", "whatsapp", "calendar", "user"]} label={label}>
-        {screen.steps.map((st, i) => (
-          <div key={st.name} className={`build-step build-step--${st.state} sys-in`} style={turn(i)}>
-            <span className="build-step__mark">
-              {st.state === "done" ? <Glyph d={APP_ICON.check} className="build-step__icon" /> : st.state === "now" ? <span className="build-step__dots"><i /><i /><i /></span> : i + 1}
+      <AppShell kind="clients" title={screen.title} sub={screen.sub} ai={screen.ai} last={last} tabs={["user", "calendar", "chart", "bell"]} label={label}>
+        <div className="visits sys-in" style={turn(0)}>
+          <span className="visits__text">
+            <span>{screen.chart.label}</span>
+            <b>{screen.chart.value}</b>
+          </span>
+          <span className="visits__bars">
+            {screen.chart.bars.map((v, i) => (
+              <i key={i} style={{ "--h": `${Math.round((v / max) * 100)}%` } as React.CSSProperties} className={i === screen.chart.bars.length - 1 ? "visits__now" : undefined} />
+            ))}
+          </span>
+        </div>
+        {screen.people.map((c, i) => (
+          <div key={c.name} className="lead sys-in" style={turn(i + 1)}>
+            <Avatar name={c.name} />
+            <span className="lead__text">
+              <b>{c.name}</b>
+              <span>{c.detail}</span>
             </span>
-            <b>{st.name}</b>
-            <span className={`chip ${st.state === "done" ? "chip--done" : st.state === "now" ? "chip--open" : "chip--wait"}`}>
-              {st.state === "done" ? "מוכן" : st.state === "now" ? "בונים עכשיו" : "הבא"}
-            </span>
+            <span className={`chip chip--${c.tone === "new" ? "open" : c.tone === "vip" ? "done" : "wait"}`}>{c.tag}</span>
           </div>
         ))}
       </AppShell>

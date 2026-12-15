@@ -115,7 +115,7 @@ export type SystemScreen =
       appts: { time: string; name: string; status: "confirmed" | "waitlist" }[];
       note: string;
     }
-  | { kind: "progress"; title: string; sub: string; ai: AiActivity; steps: { name: string; state: "done" | "now" | "next" }[] };
+  | { kind: "clients"; title: string; sub: string; ai: AiActivity; chart: { label: string; value: string; bars: number[] }; people: { name: string; detail: string; tag: string; tone: "new" | "vip" | "back" }[] };
 export type BuildExample = {
   id: string;
   who: string;
@@ -251,17 +251,18 @@ export const how = {
     {
       name: "אחר כך בונים יחד",
       text: "אני בונה את המערכת ואתם איתי בכל שלב: רואים איך היא נבנית, מתרגלים עליה עם הלקוחות שלכם, ושואלים כל מה שצריך עד שהיא מרגישה טבעית.",
-      // an app being built together, step by step (instead of a second café photo like the hero's)
+      // a customer system, the kind built together (instead of a second café photo like the hero's)
       screen: {
-        kind: "progress",
-        title: "הבוט של הסלון",
-        sub: "בבנייה · שבוע 2",
-        ai: { working: "בונים יחד את החיבור ליומן", done: "כמעט מוכן לעבודה" },
-        steps: [
-          { name: "חיבור לוואטסאפ של העסק", state: "done" },
-          { name: "שאלות ותשובות של העסק", state: "done" },
-          { name: "חיבור ליומן התורים", state: "now" },
-          { name: "תרגול עם לקוחה אמיתית", state: "next" },
+        kind: "clients",
+        title: "הלקוחות שלי",
+        sub: "סטודיו נועה · 128 לקוחות",
+        ai: { working: "מעדכן כרטיסי לקוחות…", done: "כל הכרטיסים מעודכנים" },
+        chart: { label: "ביקורים החודש", value: "86", bars: [38, 52, 44, 61, 70, 86] },
+        people: [
+          { name: "מיכל אברהם", detail: "ביקור אחרון: אתמול", tag: "קבועה", tone: "vip" },
+          { name: "יעל כהן", detail: "הצטרפה השבוע מהאתר", tag: "חדשה", tone: "new" },
+          { name: "רונית לוי", detail: "לא הגיעה חודש", tag: "לחזור אליה", tone: "back" },
+          { name: "שירן דוד", detail: "ביקור אחרון: לפני 4 ימים", tag: "קבועה", tone: "vip" },
         ],
       } satisfies SystemScreen,
     },

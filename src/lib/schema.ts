@@ -67,11 +67,12 @@ const screenSchema = z.discriminatedUnion("kind", [
     note: text.max(70),
   }),
   z.object({
-    kind: z.literal("progress"),
+    kind: z.literal("clients"),
     title: text.max(16),
-    sub: text.max(18),
+    sub: text.max(26),
     ai,
-    steps: z.array(z.object({ name: text.max(26), state: z.enum(["done", "now", "next"]) })).min(3).max(5),
+    chart: z.object({ label: text.max(18), value: text.max(5), bars: z.array(z.number().int().min(1).max(100)).min(4).max(8) }),
+    people: items(z.object({ name: text.max(16), detail: text.max(26), tag: text.max(12), tone: z.enum(["new", "vip", "back"]) })),
   }),
 ]);
 

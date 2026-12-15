@@ -284,8 +284,9 @@ try {
       sticky: [...document.querySelectorAll(".how__card")].some((c) => getComputedStyle(c).position === "sticky"),
       imgs: [...document.querySelectorAll(".how__card img")].map((i) => i.getAttribute("src").split("?")[0]),
       chat: document.querySelectorAll(".how__card--1 .phone--wa").length,
-      app: document.querySelectorAll(".how__card--2 .app--progress [data-ui], .how__card--2 .app--progress").length,
-      steps: [...document.querySelectorAll(".how__card--2 .build-step")].map((s) => s.className.match(/build-step--(\w+)/)[1]),
+      app: document.querySelectorAll(".how__card--2 .app--clients").length,
+      people: document.querySelectorAll(".how__card--2 .app--clients .lead").length,
+      bars: document.querySelectorAll(".how__card--2 .visits__bars i").length,
       cta: document.querySelectorAll("#how .how__cta a[href*='wa.me']").length,
       tops: [...document.querySelectorAll(".how__card")].map((c) => Math.round(c.getBoundingClientRect().top)),
       deckScrolls: (() => { const d = document.querySelector(".how__deck"); return d.scrollWidth > d.clientWidth + 4; })(),
@@ -293,7 +294,7 @@ try {
       head: (() => { const h = document.querySelector("#how-title"); const cs = getComputedStyle(h); return { text: h.textContent.trim(), align: cs.textAlign, weight: cs.fontWeight }; })(),
     }));
     check(`${width}px: איך זה עובד: הכותרת ממורכזת, מודגשת ומסתיימת בסימן שאלה`, info.head.align === "center" && +info.head.weight >= 600 && info.head.text.endsWith("?"), JSON.stringify(info.head));
-    check(`${width}px: איך זה עובד: שיחה, מסך מערכת בבנייה (מוכן, בונים עכשיו, הבא) ותמונת העבודה לבד`, info.chat === 1 && info.app >= 1 && info.steps.includes("done") && info.steps.includes("now") && info.steps.includes("next") && info.imgs.length === 1 && info.imgs[0] === "/img/on-your-own.webp", JSON.stringify(info));
+    check(`${width}px: איך זה עובד: שיחה, מסך מערכת לקוחות (גרף ולקוחות) ותמונת העבודה לבד`, info.chat === 1 && info.app === 1 && info.people >= 3 && info.bars >= 4 && info.imgs.length === 1 && info.imgs[0] === "/img/on-your-own.webp", JSON.stringify(info));
     check(`${width}px: איך זה עובד: 3 כרטיסים בשורה אחת, בלי ערימה בגלילה, עם הכפתור`, info.cards === 3 && !info.sticky && new Set(info.tops).size === 1 && info.cta === 1 && (width >= 900 ? !info.deckScrolls : info.deckScrolls), JSON.stringify(info));
     check(`${width}px: איך זה עובד תופס פחות ממסך וחצי`, info.height < height * 1.5, String(info.height));
     await hp.close();
