@@ -254,7 +254,7 @@ export const how = {
       // a customer system, the kind built together (instead of a second café photo like the hero's)
       screen: {
         kind: "clients",
-        title: "הלקוחות שלי",
+        title: "לקוחות",
         sub: "סטודיו נועה · 128 לקוחות",
         ai: { working: "מעדכן כרטיסי לקוחות…", done: "כל הכרטיסים מעודכנים" },
         chart: { label: "ביקורים החודש", value: "86", bars: [38, 52, 44, 61, 70, 86] },
