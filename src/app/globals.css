@@ -2599,7 +2599,7 @@ html.a11y-still .clients__view {
 
 /* ---------- FAQ: tabbed index cards ---------- */
 .faq {
-  padding-block: clamp(64px, 6vw, 112px);
+  padding-block: clamp(56px, 5vw, 88px);
 }
 .faq h2 {
   font-size: var(--step-head);
@@ -2610,12 +2610,12 @@ html.a11y-still .clients__view {
   margin-inline: auto;
 }
 .faq__stack {
-  margin-top: 64px;
+  margin-top: 52px;
 }
 .faq__card {
   position: relative;
   margin-top: 6px;
-  padding-bottom: 44px;
+  padding-bottom: 36px;
   background: var(--c);
   border-radius: 0 0 var(--r) var(--r);
   border-start-end-radius: var(--r);
@@ -2636,7 +2636,7 @@ html.a11y-still .clients__view {
   bottom: 100%;
   inset-inline-start: calc(var(--i) * 48px);
   width: 120px;
-  height: 36px;
+  height: 30px;
   display: flex;
   align-items: center;
   padding-inline: 16px;
@@ -2650,8 +2650,8 @@ html.a11y-still .clients__view {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 64px;
-  padding: 12px 24px 6px;
+  min-height: 56px;
+  padding: 10px 24px 4px;
   font-size: var(--step-lead);
   font-weight: 500;
   line-height: 1.25;
@@ -2663,8 +2663,8 @@ html.a11y-still .clients__view {
 }
 .faq__sign {
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
   border-radius: 12px;
@@ -2685,18 +2685,18 @@ html.a11y-still .clients__view {
   display: inline;
 }
 .faq__card p {
-  padding: 4px 24px 20px;
+  padding: 2px 24px 12px;
   max-width: 50ch;
 }
 @media (min-width: 900px) {
   .faq__tab {
     width: 200px;
-    height: 40px;
+    height: 32px;
     inset-inline-start: calc(var(--i) * 150px);
   }
   .faq__card summary {
     padding-inline: 40px;
-    min-height: 84px;
+    min-height: 64px;
   }
   .faq__card p {
     padding-inline: 40px;
