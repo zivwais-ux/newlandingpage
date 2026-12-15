@@ -125,28 +125,12 @@ try {
   check("בורר העסקים: הדיסק מחליף צבע לירוק כהה", field === "forest", field);
   check("בורר העסקים: הכפתור הנבחר מסומן ל-aria", (await page.getAttribute('button.build__name[aria-pressed="true"]', "id")) === null && (await page.locator('button.build__name[aria-pressed="true"]').innerText()).includes("נותני שירות"));
 
-  // 3. הטופס: שגיאות על קלט ריק/שגוי, ופתיחת וואטסאפ עם פרטים מנורמלים על קלט תקין
-  await page.evaluate(() => {
-    window.__opened = [];
-    window.open = (u) => (window.__opened.push(String(u)), null);
-  });
-  await page.click(".coupon__submit");
-  const errs = await page.locator(".field__error").allInnerTexts();
-  check("טופס ריק: שגיאה לכל אחד משלושת השדות, בעברית", errs.length === 3 && errs.every((e) => /[א-ת]/.test(e)), errs.join(" | "));
-  check("טופס ריק: הפוקוס עובר לשדה הראשון עם שגיאה", (await page.evaluate(() => document.activeElement?.name)) === "name");
-  check("טופס ריק: וואטסאפ לא נפתח", (await page.evaluate(() => window.__opened.length)) === 0);
-  await page.fill("#lead-name", "דנה");
-  await page.fill("#lead-phone", "12345");
-  await page.fill("#lead-businessType", "מספרה");
-  await page.click(".coupon__submit");
-  check("טלפון שגוי: שגיאה רק בשדה הטלפון", (await page.locator(".field__error").count()) === 1 && (await page.getAttribute("#lead-phone", "aria-invalid")) === "true");
-  await page.fill("#lead-phone", "+972 50-123-4567");
-  await page.click(".coupon__submit");
-  const opened = await page.evaluate(() => window.__opened);
-  const text = opened[0] ? new URL(opened[0]).searchParams.get("text") : "";
-  check("טופס תקין: נפתח וואטסאפ ל-054-804-4345", opened.length === 1 && new URL(opened[0]).pathname === `/${NUMBER}`, opened[0]);
-  check("טופס תקין: ההודעה כוללת שם, טלפון מנורמל וסוג עסק", text.includes("דנה") && text.includes("0501234567") && text.includes("מספרה"), text);
-  check("טופס תקין: מוצגת הודעת תודה", (await page.textContent(".coupon__note")).includes("נפתחה שיחת וואטסאפ"));
+  // 3. הקופון עם הטופס התאחד עם הפוטר: #contact מוביל לקריאה לפעולה בפוטר, והעמוד קצר
+  const contactInfo = await page.evaluate(() => ({
+    coupon: document.querySelectorAll(".coupon, .intro").length,
+    contactInFooter: !!document.querySelector("footer #contact.footer__cta"),
+  }));
+  check("אין יותר חלק פתיחה וקופון נפרדים; #contact מוביל לפוטר", contactInfo.coupon === 0 && contactInfo.contactInFooter, JSON.stringify(contactInfo));
 
   // 4. שיחות שנראות אמיתיות, אייקונים בפתיחה, ופוטר בלי בלוקים של אותיות
   check("שיחת הוואטסאפ: שעה ווי כפול כחול", (await page.locator(".how__card--1 .phone--wa .wa__meta").first().innerText()).includes("10:42") && (await page.locator(".how__card--1 .phone--wa .wa__ticks").count()) === 1);
@@ -159,10 +143,10 @@ try {
   });
   check("מה בונים: שיחת וואטסאפ אמיתית בין לקוח למערכת של העסק", sys.status && sys.sub === "מענה אוטומטי" && sys.out >= 1 && sys.in >= 1 && sys.out + sys.in >= 3, JSON.stringify(sys));
   check(
-    "משפט הפתיחה: קו כתב-יד מתחת ל'מערכת שעובדת', בלי אייקונים ובלי תמונות",
-    (await page.locator(".intro .intro__mark .intro__line").count()) === 1 &&
-      (await page.locator(".intro__mark").innerText()).trim() === "מערכת שעובדת" &&
-      (await page.locator(".intro svg:not(.intro__line), .intro img").count()) === 0,
+    "משפט הפתיחה בהירו: קו כתב-יד מתחת ל'מערכת שעובדת'",
+    (await page.locator(".hero__sub .intro__mark .intro__line").count()) === 1 &&
+      (await page.locator(".hero__sub .intro__mark").innerText()).trim() === "מערכת שעובדת" &&
+      (await page.locator(".hero__sub").innerText()).startsWith("במקום עוד קורס, בונים יחד"),
   );
   check("הפוטר: אין יותר בלוקים של אותיות", (await page.locator("footer svg.mark, footer .mark").count()) === 0);
   const cards = await page.locator(".about__card h3").allInnerTexts();
@@ -202,7 +186,10 @@ try {
   );
 
   // 5. תיבת ההודעה בפוטר
-  await page.evaluate(() => (window.__opened = []));
+  await page.evaluate(() => {
+    window.__opened = [];
+    window.open = (u) => (window.__opened.push(String(u)), null);
+  });
   await page.fill("#composer-text", "   ");
   await page.click(".composer__send");
   check("תיבת הפוטר ריקה: שגיאה בעברית ולא נפתח וואטסאפ", /[א-ת]/.test(await page.locator("#composer-error").innerText()) && (await page.evaluate(() => window.__opened.length)) === 0);
@@ -288,32 +275,37 @@ try {
     await cp.close();
   }
 
-  // "איך זה עובד": שלושה כרטיסים שנצמדים ונערמים; הקודם מתכווץ כשהבא מחליק מעליו
+  // "איך זה עובד": שלושה שלבים בשורה (בטלפון גוללים הצידה), בלי ערימה; בשלב 2 מסך מערכת בבנייה
   for (const [width, height] of [[390, 844], [1440, 900]]) {
     const hp = await browser.newPage({ viewport: { width, height } });
     await hp.goto(URL_, { waitUntil: "networkidle" });
     const info = await hp.evaluate(() => ({
       cards: document.querySelectorAll(".how__card").length,
-      sticky: [...document.querySelectorAll(".how__card")].every((c) => getComputedStyle(c).position === "sticky"),
+      sticky: [...document.querySelectorAll(".how__card")].some((c) => getComputedStyle(c).position === "sticky"),
       imgs: [...document.querySelectorAll(".how__card img")].map((i) => i.getAttribute("src").split("?")[0]),
       chat: document.querySelectorAll(".how__card--1 .phone--wa").length,
+      app: document.querySelectorAll(".how__card--2 .app--progress [data-ui], .how__card--2 .app--progress").length,
+      steps: [...document.querySelectorAll(".how__card--2 .build-step")].map((s) => s.className.match(/build-step--(\w+)/)[1]),
       cta: document.querySelectorAll("#how .how__cta a[href*='wa.me']").length,
-      card2Top: document.querySelector(".how__card--2").getBoundingClientRect().top + scrollY,
+      tops: [...document.querySelectorAll(".how__card")].map((c) => Math.round(c.getBoundingClientRect().top)),
+      deckScrolls: (() => { const d = document.querySelector(".how__deck"); return d.scrollWidth > d.clientWidth + 4; })(),
+      height: document.querySelector("#how").getBoundingClientRect().height,
       head: (() => { const h = document.querySelector("#how-title"); const cs = getComputedStyle(h); return { text: h.textContent.trim(), align: cs.textAlign, weight: cs.fontWeight }; })(),
     }));
     check(`${width}px: איך זה עובד: הכותרת ממורכזת, מודגשת ומסתיימת בסימן שאלה`, info.head.align === "center" && +info.head.weight >= 600 && info.head.text.endsWith("?"), JSON.stringify(info.head));
-    check(`${width}px: איך זה עובד: בכרטיס השני התמונה מבית הקפה, ובשלישי העבודה לבד`, info.imgs[0] === "/img/build-together.webp" && info.imgs[1] === "/img/on-your-own.webp", JSON.stringify(info.imgs));
-    check(`${width}px: איך זה עובד: 3 כרטיסים נצמדים, עם השיחה, שתי התמונות והכפתור`, info.cards === 3 && info.sticky && info.chat === 1 && info.imgs.length === 2 && info.cta === 1, JSON.stringify(info));
-    const scaleAt = async (y) => {
-      await hp.evaluate((t) => window.scrollTo({ top: t, behavior: "instant" }), Math.round(y));
-      await hp.waitForTimeout(150);
-      return hp.evaluate(() => { const m = getComputedStyle(document.querySelector(".how__card--1")).transform; return m === "none" ? 1 : +m.slice(7).split(",")[0]; });
-    };
-    const before = await scaleAt(info.card2Top - height * 1.2);
-    // the moment card 2 locks under the menu (92px + 14px on a phone, 104px + 16px on desktop)
-    const covered = await scaleAt(info.card2Top - (width >= 900 ? 120 : 106) + 4);
-    check(`${width}px: כשהכרטיס השני מחליק מעל הראשון, הראשון מתכווץ`, before > 0.99 && covered < 0.97, `${before} → ${covered}`);
+    check(`${width}px: איך זה עובד: שיחה, מסך מערכת בבנייה (מוכן, בונים עכשיו, הבא) ותמונת העבודה לבד`, info.chat === 1 && info.app >= 1 && info.steps.includes("done") && info.steps.includes("now") && info.steps.includes("next") && info.imgs.length === 1 && info.imgs[0] === "/img/on-your-own.webp", JSON.stringify(info));
+    check(`${width}px: איך זה עובד: 3 כרטיסים בשורה אחת, בלי ערימה בגלילה, עם הכפתור`, info.cards === 3 && !info.sticky && new Set(info.tops).size === 1 && info.cta === 1 && (width >= 900 ? !info.deckScrolls : info.deckScrolls), JSON.stringify(info));
+    check(`${width}px: איך זה עובד תופס פחות ממסך וחצי`, info.height < height * 1.5, String(info.height));
     await hp.close();
+  }
+  // אין שתי תמונות כמעט זהות בדף: התמונה מבית הקפה מופיעה רק בהירו
+  check("התמונה מבית הקפה לא חוזרת: build-together לא בדף", (await page.locator('img[src*="build-together"]').count()) === 0);
+  for (const [width, max] of [[1440, 8200], [390, 9300]]) {
+    const lp = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+    await lp.goto(URL_, { waitUntil: "networkidle" });
+    const h = await lp.evaluate(() => document.documentElement.scrollHeight);
+    check(`${width}px: העמוד קוצר (לפני: ${width >= 900 ? "10,129" : "11,443"}px)`, h <= max, String(h));
+    await lp.close();
   }
 
   // "מסלולים": ארבעה שמות בתיבות שצוירו בעט, עם חצים ביניהם; כל כפתור שולח הודעה עם שם המסלול
@@ -453,7 +445,7 @@ try {
     await pp.goto(URL_, { waitUntil: "networkidle" });
     await pp.waitForTimeout(150);
     const pens = await pp.evaluate(() =>
-      [".intro__line", ".pain__circle"].map((q) => {
+      [".hero__sub .intro__line", ".pain__circle"].map((q) => {
         const el = document.querySelector(q);
         const [, , w, h] = el.getAttribute("viewBox").split(" ").map(Number);
         return { q, w, h, bw: el.clientWidth, bh: el.clientHeight };

@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { business, how, primaryAction, whatsappMessage } from "@/content/site";
 import { WhatsAppButton } from "../WhatsAppButton";
-import { WhatsAppChat } from "../Chat";
+import { SystemScreen, WhatsAppChat } from "../Chat";
 
-// שלושה כרטיסים שנערמים בגלילה: כל שלב נצמד למעלה, והבא מחליק מעליו (CSS בלבד).
+// שלושה שלבים: במחשב בשורה אחת, בטלפון בשורה שגוללים הצידה עם האגודל.
 export function How() {
   const [talk, lesson, after] = how.steps;
   return (
@@ -28,9 +28,11 @@ export function How() {
         </li>
         <li className="how__card how__card--2" style={{ "--i": 1 } as React.CSSProperties}>
           <div className="how__media">
-            <div className="how__pic">
-              <Image src={lesson.img!} alt={lesson.alt!} width={1536} height={1024} loading="lazy" />
-            </div>
+            {lesson.screen && (
+              <div className="how__app">
+                <SystemScreen screen={lesson.screen} />
+              </div>
+            )}
           </div>
           <div className="how__body">
             <span className="how__num">שלב 2</span>

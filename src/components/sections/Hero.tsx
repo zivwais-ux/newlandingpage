@@ -1,8 +1,9 @@
 import Image from "next/image";
-import { hero, nav, navAction, primaryAction, whatsappMessage } from "@/content/site";
+import { hero, intro, nav, navAction, primaryAction, whatsappMessage } from "@/content/site";
 import { HeroBubble } from "../Chat";
 import { HeroGlow } from "../HeroGlow";
 import { Logo } from "../Logo";
+import { PenMark } from "../PenMark";
 import { WhatsAppButton } from "../WhatsAppButton";
 
 export function Hero() {
@@ -33,7 +34,15 @@ export function Hero() {
                 <span key={line}>{line}</span>
               ))}
             </h1>
-            <p className="hero__sub">{hero.subtitle}</p>
+            {/* the opening statement leads the subtitle; the pen underlines "מערכת שעובדת" */}
+            <p className="hero__sub">
+              {intro.before}{" "}
+              <span className="intro__mark hero__mark">
+                {intro.mark}
+                <PenMark kind="underline" className="intro__line" />
+              </span>
+              {intro.after} {hero.subtitle}
+            </p>
             <div className="hero__actions">
               <WhatsAppButton label={primaryAction} location="hero" variant="light" />
             </div>

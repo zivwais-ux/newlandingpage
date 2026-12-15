@@ -254,6 +254,7 @@ export function HeroBubble({ text }: { text: string }) {
 
 type Ai = { working: string; done: string };
 type Screen =
+  | { kind: "progress"; title: string; sub: string; ai: Ai; steps: { name: string; state: "done" | "now" | "next" }[] }
   | {
       kind: "crm";
       title: string;
@@ -374,6 +375,26 @@ function AppShell({
 }
 
 export function SystemScreen({ screen }: { screen: Screen }) {
+  if (screen.kind === "progress") {
+    // an app being built: what is ready is ticked, the part being built now has live dots, the next one waits
+    const last = screen.steps.length;
+    const label = `דוגמה למערכת בבנייה, ${screen.title}: ${screen.steps.map((s) => `${s.name} (${s.state === "done" ? "מוכן" : s.state === "now" ? "בונים עכשיו" : "הבא"})`).join(" · ")}`;
+    return (
+      <AppShell kind="progress" title={screen.title} sub={screen.sub} ai={screen.ai} last={last} tabs={["list", "whatsapp", "calendar", "user"]} label={label}>
+        {screen.steps.map((st, i) => (
+          <div key={st.name} className={`build-step build-step--${st.state} sys-in`} style={turn(i)}>
+            <span className="build-step__mark">
+              {st.state === "done" ? <Glyph d={APP_ICON.check} className="build-step__icon" /> : st.state === "now" ? <span className="build-step__dots"><i /><i /><i /></span> : i + 1}
+            </span>
+            <b>{st.name}</b>
+            <span className={`chip ${st.state === "done" ? "chip--done" : st.state === "now" ? "chip--open" : "chip--wait"}`}>
+              {st.state === "done" ? "מוכן" : st.state === "now" ? "בונים עכשיו" : "הבא"}
+            </span>
+          </div>
+        ))}
+      </AppShell>
+    );
+  }
   if (screen.kind === "crm") {
     // the newest lead sits on top but arrives last, after the ones already in the list
     const [fresh, ...rest] = screen.leads;

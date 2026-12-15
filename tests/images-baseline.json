@@ -61,11 +61,6 @@
         "section": "clients"
       },
       {
-        "file": "/img/build-together.webp",
-        "alt": "שני אנשים בבית קפה מול מחשב נייד עם תהליך אוטומציה על המסך, ולידם מחברת עם סקיצה של התהליך",
-        "section": "how"
-      },
-      {
         "file": "/img/on-your-own.webp",
         "alt": "אדם עובד לבד מול מחשב נייד עם תהליך אוטומציה על המסך, ולידו מחברת עם הצעדים הבאים",
         "section": "how"
@@ -126,11 +121,6 @@
         "file": "/img/client-venus.webp",
         "alt": "",
         "section": "clients"
-      },
-      {
-        "file": "/img/build-together.webp",
-        "alt": "שני אנשים בבית קפה מול מחשב נייד עם תהליך אוטומציה על המסך, ולידם מחברת עם סקיצה של התהליך",
-        "section": "how"
       },
       {
         "file": "/img/on-your-own.webp",

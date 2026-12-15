@@ -30,7 +30,7 @@ export function Footer() {
     <footer className="footer">
       <ToolStrip />
       <div className="wrap">
-        <div className="footer__cta">
+        <div id="contact" className="footer__cta">
           <div>
             <h2 data-reveal>{footer.ctaTitle}</h2>
             <p>{footer.ctaText}</p>

@@ -62,16 +62,16 @@ export const nav = {
 export const hero = {
   titleLines: ["AI לעסק שלך,", "בלי להיות טכנולוגי"] as [string, string],
   subtitle:
-    "אני בונה לעסק שלכם מערכות AI ונשאר איתכם לאורך כל הדרך: מלמד אתכם להשתמש בהן, ומלמד אתכם לעבוד עם AI בעצמכם.",
+    "אני בונה לעסק שלכם מערכות AI יחד איתכם, מלמד אתכם להשתמש בהן ולעבוד עם AI בעצמכם, ונשאר לצדכם לאורך כל הדרך.",
   trust: ["שיחת אפיון חינם, בלי התחייבות", "בזום או פנים מול פנים", "מודיעין ואזור המרכז"],
   photoAlt: "שני אנשים יושבים בבית קפה מול מחשב נייד, אחד מהם מצביע על המסך ומסביר",
 };
 
-// משפט הפתיחה. החלק ב-mark מקבל קו בכתב-יד שנמתח מתחתיו בזמן הגלילה (אותו עט כמו העיגול).
+// משפט הפתיחה, בראש שורת המשנה בהירו. החלק ב-mark מקבל קו בכתב-יד (אותו עט כמו העיגול), ואחריו hero.subtitle.
 export const intro = {
   before: "במקום עוד קורס, בונים יחד",
   mark: "מערכת שעובדת",
-  after: ", ואני לצדכם עד שהיא מרגישה שלכם.",
+  after: ".",
 };
 
 // הכאבים מוצגים כהתראות טלפון שנערמות בערב: אפליקציה, שעה וטקסט.
@@ -114,7 +114,8 @@ export type SystemScreen =
       ai: AiActivity;
       appts: { time: string; name: string; status: "confirmed" | "waitlist" }[];
       note: string;
-    };
+    }
+  | { kind: "progress"; title: string; sub: string; ai: AiActivity; steps: { name: string; state: "done" | "now" | "next" }[] };
 export type BuildExample = {
   id: string;
   who: string;
@@ -250,8 +251,19 @@ export const how = {
     {
       name: "אחר כך בונים יחד",
       text: "אני בונה את המערכת ואתם איתי בכל שלב: רואים איך היא נבנית, מתרגלים עליה עם הלקוחות שלכם, ושואלים כל מה שצריך עד שהיא מרגישה טבעית.",
-      img: "/img/build-together.webp",
-      alt: "שני אנשים בבית קפה מול מחשב נייד עם תהליך אוטומציה על המסך, ולידם מחברת עם סקיצה של התהליך",
+      // an app being built together, step by step (instead of a second café photo like the hero's)
+      screen: {
+        kind: "progress",
+        title: "הבוט של הסלון",
+        sub: "בבנייה · שבוע 2",
+        ai: { working: "בונים יחד את החיבור ליומן", done: "כמעט מוכן לעבודה" },
+        steps: [
+          { name: "חיבור לוואטסאפ של העסק", state: "done" },
+          { name: "שאלות ותשובות של העסק", state: "done" },
+          { name: "חיבור ליומן התורים", state: "now" },
+          { name: "תרגול עם לקוחה אמיתית", state: "next" },
+        ],
+      } satisfies SystemScreen,
     },
     {
       name: "ואז ממשיכים לבד",

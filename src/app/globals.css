@@ -24,7 +24,7 @@
   --step-display: clamp(2.75rem, 1.4rem + 4vw, 5rem);
 
   --margin: clamp(16px, 4vw, 64px);
-  --gap: clamp(96px, 11vw, 200px);
+  --gap: clamp(72px, 7.5vw, 136px);
   --nav-h: 76px;
 
   /* the motif: a message bubble, three round corners and one square (top, start side) */
@@ -414,18 +414,6 @@ p {
   }
 }
 
-/* ---------- Intro: statement with inline pictures ---------- */
-.intro {
-  padding-block: clamp(72px, 9vw, 160px);
-}
-.intro p {
-  max-width: 26em;
-  margin-inline: auto;
-  font-size: var(--step-statement);
-  line-height: 1.3;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-}
 /* "כלי שעובד" gets a hand-drawn line under it, drawn with the same pen as the circle */
 .intro__mark {
   position: relative;
@@ -441,6 +429,13 @@ p {
   height: 0.4em;
   overflow: visible;
   pointer-events: none;
+}
+/* in the hero the mark sits on the dark field: white words, a sage pen */
+.hero__mark {
+  color: var(--white);
+}
+.hero__mark .intro__line path {
+  stroke: var(--sage);
 }
 .intro__line path {
   fill: none;
@@ -459,11 +454,6 @@ p {
     rotate: -1deg;
     inset-inline-start: -1.4em;
     width: calc(100% + 2.8em);
-  }
-}
-@media (min-width: 900px) {
-  .intro p {
-    text-align: center;
   }
 }
 
@@ -961,7 +951,7 @@ p {
 
 /* ---------- Build: object on a bubble, chosen by business ---------- */
 .build {
-  padding-block: clamp(72px, 8vw, 140px);
+  padding-block: clamp(56px, 6vw, 104px);
 }
 .build__grid {
   display: grid;
@@ -1411,11 +1401,11 @@ p {
   justify-content: center;
 }
 
-/* ---------- How it works: a deck of cards that stack as you scroll ----------
-   Each step sticks under the floating menu and the next one slides over it; the one underneath
-   draws back a little (scroll-driven, transform and opacity only). Without it they simply stack. */
+/* ---------- How it works: three steps in one row ----------
+   Desktop: three cards side by side. Phone: one row you swipe with the thumb, the next card peeking in.
+   Each card shows its step (a chat, an app being built, a photo) above the words. */
 .how {
-  padding-block: clamp(48px, 6vw, 96px) var(--gap);
+  padding-block: clamp(40px, 5vw, 72px) var(--gap);
 }
 .how h2 {
   font-size: clamp(2.4rem, 1.4rem + 3vw, 4.25rem);
@@ -1425,59 +1415,80 @@ p {
   text-wrap: balance;
 }
 .how__deck {
-  margin-top: 40px;
-  display: grid;
-  gap: 28px;
-  /* lets each card listen to the next one arriving */
-  timeline-scope: --step2, --step3;
+  margin-top: 32px;
+  margin-inline: calc(var(--margin) * -1);
+  padding: 0 var(--margin) 4px;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--margin);
+  scrollbar-width: none;
+}
+.how__deck::-webkit-scrollbar {
+  display: none;
 }
 .how__card {
-  position: sticky;
-  top: calc(92px + var(--i) * 14px);
-  display: grid;
-  gap: 18px;
-  align-items: center;
-  padding: 18px;
-  overflow: hidden;
-  border-radius: calc(var(--r) * 1.2);
+  flex: 0 0 84%;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 14px;
+  border-radius: calc(var(--r) * 0.8);
   border-start-start-radius: 0;
-  transform-origin: 50% 0;
-}
-/* the dimming as a card goes under the next one (its own layer, so only opacity changes) */
-.how__card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--ink);
-  opacity: 0;
-  pointer-events: none;
 }
 .how__card--1 {
-  background: var(--sage);
+  background: #e4ede6;
 }
 .how__card--2 {
-  background: var(--forest);
-  color: var(--white);
-  view-timeline: --step2 block;
+  background: #d5e3d8;
 }
 .how__card--3 {
-  background: #e7ebe8;
-  view-timeline: --step3 block;
+  background: #eef2ef;
 }
+/* the picture window: a phone is shown from its top, cut by the window's foot */
 .how__media {
+  height: 300px;
   display: grid;
-  place-items: center;
+  justify-items: center;
+  align-items: start;
+  overflow: hidden;
+  border-radius: calc(var(--r) * 0.6);
+  border-start-start-radius: 0;
+  background: rgb(255 255 255 / 0.45); /* taste-skill-ignore: a lighter step of the card's own tint */
+  padding-top: 18px;
 }
 .how__media .phone {
   width: 100%;
-  max-width: 340px;
+  max-width: 270px;
+}
+/* the app being built: sized like the phone in step 1 (its type scales with this width) */
+.how__app {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 270px;
+  border-radius: 28px 28px 0 0;
+  overflow: hidden;
+  border: 6px solid #111;
+  border-bottom: 0;
+}
+.how__app .phone {
+  max-width: none;
+}
+/* the app is mid-build: its AI bar shows the work in progress, not the finished state */
+.how__app .ai-bar .chip-from {
+  opacity: 1;
+}
+.how__app .ai-bar .chip-to {
+  display: none;
+}
+.how__card--3 .how__media {
+  padding-top: 0;
 }
 .how__pic {
   width: 100%;
-  height: 34svh;
-  overflow: hidden;
-  border-radius: var(--r);
-  border-start-start-radius: 0;
+  height: 100%;
 }
 .how__pic img {
   width: 100%;
@@ -1485,7 +1496,7 @@ p {
   object-fit: cover;
 }
 .how__body {
-  padding: 2px 4px 6px;
+  padding: 0 6px 6px;
 }
 /* a pill over each step: it is a real sequence */
 .how__num {
@@ -1497,73 +1508,89 @@ p {
   font-size: var(--step-small);
   font-weight: 600;
 }
-.how__card--2 .how__num {
-  background: var(--sage);
-  color: var(--ink);
-}
 .how h3 {
-  margin-top: 12px;
-  font-size: var(--step-statement);
+  margin-top: 10px;
+  font-size: clamp(1.4rem, 1.15rem + 0.6vw, 1.75rem);
   line-height: 1.15;
 }
 .how__body p {
-  margin-top: 10px;
-  max-width: 40ch;
+  margin-top: 8px;
+  line-height: 1.55;
 }
 .how__cta {
-  margin-top: 48px;
+  margin-top: 36px;
   display: flex;
   justify-content: center;
 }
-/* desktop: smaller, quieter cards in soft tints of the greens, centred, lifting gently over each other */
 @media (min-width: 900px) {
   .how__deck {
-    max-width: 1040px;
-    margin-inline: auto;
-    gap: 36px;
+    margin-inline: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    overflow: visible;
   }
   .how__card {
-    top: calc(112px + var(--i) * 12px);
-    grid-template-columns: 1.1fr 1fr;
-    gap: clamp(28px, 3vw, 56px);
-    min-height: min(52vh, 460px);
-    padding: clamp(24px, 2.4vw, 36px);
-    border-radius: var(--r);
-    border-start-start-radius: 0;
-    box-shadow: 0 18px 40px -28px rgb(15 61 36 / 0.45); /* taste-skill-ignore: a card lifting over the one beneath while they stack */
+    padding: 18px;
   }
-  .how__card--1 {
-    background: #e4ede6;
+  .how__media {
+    height: 320px;
   }
-  .how__card--2 {
-    background: #d5e3d8;
-    color: var(--ink);
-  }
-  .how__card--3 {
-    background: #eef2ef;
-  }
-  .how__card--2 .how__num {
-    background: var(--forest);
-    color: var(--white);
-  }
-  /* the words first (right, in Hebrew), the picture beside them */
-  .how__body {
-    order: -1;
-    padding: 0 clamp(8px, 1.6vw, 24px);
-  }
-  .how h3 {
-    font-size: clamp(1.5rem, 1.1rem + 0.9vw, 2rem);
-  }
-  .how__body p {
-    font-size: var(--step-body);
-    line-height: 1.6;
-  }
-  .how__pic {
-    height: min(38vh, 340px);
-  }
-  .how__media .phone {
-    max-width: 300px;
-  }
+}
+
+/* the app being built (step 2): ready parts ticked, the part being built has live dots, the next waits */
+.build-step {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.6em 0.7em;
+  border-radius: 0.8em;
+  background: var(--white);
+  font-size: 0.82em;
+}
+.build-step b {
+  font-weight: 600;
+}
+.build-step__mark {
+  width: 1.7em;
+  height: 1.7em;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eef2ef;
+  color: var(--muted);
+  font-size: 0.9em;
+  font-weight: 600;
+}
+.build-step--done .build-step__mark {
+  background: var(--forest);
+  color: var(--sage);
+}
+.build-step__icon {
+  width: 1em;
+  height: 1em;
+}
+.build-step--now {
+  box-shadow: inset 0 0 0 1.5px var(--accent); /* taste-skill-ignore: the step being built right now, inside the example screen */
+}
+.build-step--now .build-step__mark {
+  background: #e4ede6;
+}
+.build-step__dots {
+  display: flex;
+  gap: 2px;
+}
+.build-step__dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.build-step--next {
+  background: #f7f8f7;
+  color: var(--muted);
 }
 
 /* ---------- About: inset dark panel, shaped portrait ---------- */
@@ -1585,7 +1612,7 @@ p {
   max-width: 10ch;
 }
 .about__portrait {
-  width: min(86vw, 420px);
+  width: min(66vw, 420px);
   aspect-ratio: 1;
   margin-inline: auto;
   margin-bottom: calc(clamp(28px, 4vw, 56px) * -1 - 2px);
@@ -1672,6 +1699,13 @@ p {
   display: block;
   width: 100%;
   height: auto;
+}
+/* on a phone the certificate is shown whole but smaller, so the section stays short */
+@media (max-width: 899px) {
+  .about__diploma img {
+    max-height: 190px;
+    object-fit: contain;
+  }
 }
 @media (hover: hover) {
   .about__diploma:hover {
@@ -2266,7 +2300,6 @@ html.a11y-still .clients__view {
   width: clamp(290px, 28vw, 400px);
   padding: 64px 24px 18px;
   background: var(--white);
-  border: 1px solid #e4e6e4; /* taste-skill-ignore: a hairline around a card on the near-white page */
   border-radius: calc(var(--r) * 0.6);
   border-start-start-radius: 0;
   overflow: hidden;
@@ -2319,8 +2352,7 @@ html.a11y-still .clients__view {
   align-items: center;
   gap: 12px;
   margin-top: auto;
-  padding-top: 14px;
-  border-top: 1px solid #eceeec; /* taste-skill-ignore: the hairline above the signature */
+  padding-top: 6px;
 }
 .client__who b {
   font-weight: 600;
@@ -2348,7 +2380,7 @@ html.a11y-still .clients__view {
 /* Big names in pen-drawn boxes, pen arrows between them, a marker swipe on the chosen one,
    and its details opened below on a forest field. No icons, no tiles, no cards. */
 .plans {
-  padding-top: clamp(96px, 9vw, 160px);
+  padding-top: clamp(64px, 6vw, 112px);
 }
 .plans__head {
   display: grid;
@@ -2381,9 +2413,9 @@ html.a11y-still .clients__view {
 }
 .sketch__arrow {
   display: block;
-  width: 44px;
-  height: 58px;
-  margin-block: 2px 6px;
+  width: 40px;
+  height: 38px;
+  margin-block: 0 4px;
   overflow: visible;
 }
 .sketch__arrow path,
@@ -2584,7 +2616,7 @@ html.a11y-still .clients__view {
 
 /* ---------- FAQ: tabbed index cards ---------- */
 .faq {
-  padding-block: clamp(96px, 9vw, 160px);
+  padding-block: clamp(64px, 6vw, 112px);
 }
 .faq h2 {
   font-size: var(--step-head);
@@ -2595,12 +2627,12 @@ html.a11y-still .clients__view {
   margin-inline: auto;
 }
 .faq__stack {
-  margin-top: 88px;
+  margin-top: 64px;
 }
 .faq__card {
   position: relative;
   margin-top: 6px;
-  padding-bottom: 56px;
+  padding-bottom: 44px;
   background: var(--c);
   border-radius: 0 0 var(--r) var(--r);
   border-start-end-radius: var(--r);
@@ -2635,8 +2667,8 @@ html.a11y-still .clients__view {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 72px;
-  padding: 14px 24px 8px;
+  min-height: 64px;
+  padding: 12px 24px 6px;
   font-size: var(--step-lead);
   font-weight: 500;
   line-height: 1.25;
@@ -2825,7 +2857,7 @@ html.a11y-still .clients__view {
 .footer {
   background: var(--forest);
   color: var(--forest-ink);
-  padding-bottom: 120px;
+  padding-bottom: 72px;
 }
 /* The tools you build in a lesson, drifting by slowly. Two copies of the list make a seamless loop. */
 /* a band of a lighter green: separated by tone, not a line */
@@ -2833,7 +2865,7 @@ html.a11y-still .clients__view {
   overflow: hidden;
   padding-block: 22px;
   background: var(--forest-field);
-  margin-bottom: clamp(64px, 8vw, 120px);
+  margin-bottom: clamp(48px, 6vw, 88px);
 }
 .strip__track {
   display: flex;
@@ -2898,13 +2930,13 @@ html.a11y-still .clients__view {
 }
 /* The logo, built large: the last thing on the page */
 .footer__brand {
-  margin-top: clamp(72px, 9vw, 140px);
+  margin-top: clamp(48px, 6vw, 96px);
   display: grid;
   gap: 12px;
 }
 .footer__logo {
   justify-self: start;
-  font-size: clamp(3rem, 11.5vw, 11rem);
+  font-size: clamp(2.75rem, 8.5vw, 8.25rem);
   letter-spacing: -0.045em;
   color: var(--white);
 }
@@ -2921,7 +2953,7 @@ html.a11y-still .clients__view {
 }
 /* Every detail on one compact line */
 .footer__row {
-  margin-top: 56px;
+  margin-top: 40px;
   display: flex;
   flex-wrap: wrap;
   gap: 10px 28px;
@@ -3551,17 +3583,10 @@ html.a11y-cursor * {
       animation-range: entry 10% cover 30%;
     }
 
-    /* 2. The opening statement fills with ink, word by word, as it is read. */
-    [data-fill] .ink {
-      display: inline-block;
-      animation: ink-fill linear both;
-      animation-timeline: view();
-      animation-range: cover 18% cover 42%;
-    }
-    .intro__line path {
-      animation: circle-draw linear both;
-      animation-timeline: view();
-      animation-range: cover 28% cover 44%;
+    /* 2. The opening statement, now in the hero. */
+    /* the pen underlines "מערכת שעובדת" in the hero once the page has loaded */
+    .hero__mark .intro__line path {
+      animation: circle-draw 900ms var(--ease-out) 700ms both;
     }
 
     /* 3. The pains arrive one after another from the side; the answer follows. */
@@ -3721,37 +3746,6 @@ html.a11y-cursor * {
       animation-range: entry 30% cover 48%;
     }
 
-    /* 5. The cards stack: each one draws back and dims while the next rises into view
-       (from its first appearance at the bottom of the screen until it is fully in), then is covered by it. */
-    .how__card--1,
-    .how__card--2 {
-      animation: card-recede linear both;
-      animation-range: entry 20% entry 100%;
-    }
-    .how__card--1::after,
-    .how__card--2::after {
-      animation: card-dim linear both;
-      animation-range: entry 20% entry 100%;
-    }
-    .how__card--1,
-    .how__card--1::after {
-      animation-timeline: --step2;
-    }
-    .how__card--2,
-    .how__card--2::after {
-      animation-timeline: --step3;
-    }
-    /* desktop: a gentler step back */
-    @media (min-width: 900px) {
-      .how__card--1,
-      .how__card--2 {
-        animation-name: card-recede-soft;
-      }
-      .how__card--1::after,
-      .how__card--2::after {
-        animation-name: card-dim-soft;
-      }
-    }
     .how__pic img {
       animation: pic-drift linear both;
       animation-timeline: view();
@@ -3842,14 +3836,6 @@ html.a11y-cursor * {
   }
   to {
     transform: none;
-  }
-}
-@keyframes ink-fill {
-  from {
-    opacity: 0.55; /* still readable large text (about 3.3:1) before it fills */
-  }
-  to {
-    opacity: 1;
   }
 }
 @keyframes slide-in {
@@ -3988,26 +3974,6 @@ html.a11y-cursor * {
     transform: none;
   }
 }
-@keyframes card-recede {
-  to {
-    transform: scale(0.92);
-  }
-}
-@keyframes card-recede-soft {
-  to {
-    transform: scale(0.96);
-  }
-}
-@keyframes card-dim-soft {
-  to {
-    opacity: 0.06;
-  }
-}
-@keyframes card-dim {
-  to {
-    opacity: 0.2;
-  }
-}
 @keyframes tile-grow {
   from {
     transform: translateY(72px);
@@ -4117,6 +4083,16 @@ html.a11y-cursor * {
   }
   .build__screen .wa__dots i:nth-child(3) {
     animation-delay: calc(var(--n) * 520ms - 100ms);
+  }
+  /* the step being built in "how it works": its dots keep working */
+  .build-step__dots i {
+    animation: typing 520ms ease-in-out infinite alternate both;
+  }
+  .build-step__dots i:nth-child(2) {
+    animation-delay: 170ms;
+  }
+  .build-step__dots i:nth-child(3) {
+    animation-delay: 340ms;
   }
   .build__screen .sys-drop {
     animation: rise-in 520ms var(--ease-out) both;

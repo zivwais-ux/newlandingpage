@@ -66,6 +66,13 @@ const screenSchema = z.discriminatedUnion("kind", [
     appts: items(z.object({ time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/), name: text.max(20), status: z.enum(["confirmed", "waitlist"]) })),
     note: text.max(70),
   }),
+  z.object({
+    kind: z.literal("progress"),
+    title: text.max(16),
+    sub: text.max(18),
+    ai,
+    steps: z.array(z.object({ name: text.max(26), state: z.enum(["done", "now", "next"]) })).min(3).max(5),
+  }),
 ]);
 
 const buildExampleSchema = z.object({
@@ -134,7 +141,7 @@ export const contentSchema = z.object({
     }),
   how: z.object({
     title: text,
-    steps: z.array(z.object({ name: text, text: text, img: imagePath.optional(), alt: text.optional() })).length(3),
+    steps: z.array(z.object({ name: text, text: text, img: imagePath.optional(), alt: text.optional(), screen: screenSchema.optional() })).length(3),
   }),
   about: z.object({
     title: text,
