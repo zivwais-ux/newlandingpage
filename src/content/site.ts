@@ -288,7 +288,6 @@ export const about = {
   credentials: [
     // the wording matches the certificate itself (shown on this card), with no line under it
     { title: "בוגר קורס מפתחי AI באוניברסיטה העברית" },
-    { title: "מנהל אתרים ותוכן", text: "AI הוא חלק מהעבודה היומיומית שלי." },
     { title: "ניסיון רב בבניית מערכות עם AI בפרויקטים אישיים", text: "בונה כלים מאפס, ויודע איפה הם נתקעים." },
   ],
 };

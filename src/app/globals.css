@@ -1739,14 +1739,10 @@ p {
   .about__cards {
     flex: 1;
     grid-template-columns: 1.15fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    min-height: 320px;
+    min-height: 280px;
   }
   .about__card {
     align-content: end;
-  }
-  .about__card:first-child {
-    grid-row: span 2;
   }
   .about__card:first-child h3 {
     text-wrap: balance;

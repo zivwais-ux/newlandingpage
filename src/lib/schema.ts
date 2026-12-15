@@ -152,7 +152,7 @@ export const contentSchema = z.object({
     diploma: z.object({ src: imagePath, alt: text }),
     credentials: z
       .array(z.object({ title: text.max(60), text: text.max(60).optional() }))
-      .length(3, "ב'עליי' יש בדיוק שלושה כרטיסי הכשרה")
+      .length(2, "ב'עליי' יש שני כרטיסים: התעודה והניסיון (מה שכבר נאמר בפסקה לא חוזר בכרטיס)")
       .refine((c) => c[0].title.startsWith("בוגר קורס מפתחי AI באוניברסיטה העברית"), "הכרטיס הראשון הוא התעודה מהאוניברסיטה העברית"),
   }),
   plans: z.object({
