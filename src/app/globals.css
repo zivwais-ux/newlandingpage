@@ -1576,106 +1576,99 @@ p {
   background: var(--accent);
 }
 
-/* ---------- About: inset dark panel, shaped portrait ---------- */
+/* ---------- About: a dark business card ----------
+   The photo, whole, sits flush in the panel's corner (a phone: small, beside the heading; a computer:
+   a full-height column at the edge), so no black frame is left around it. Beside it: the heading,
+   one paragraph, one line of credentials with the small certificate, and the button. */
 .about {
+  --pad: clamp(24px, 3.4vw, 52px);
+  position: relative;
   margin-inline: 10px;
-  padding: clamp(28px, 4vw, 56px);
   background: var(--ink);
   color: var(--bg);
   border-radius: var(--r);
   border-start-start-radius: 0;
   overflow: hidden;
-  display: grid;
-  gap: 40px;
 }
-.about h2 {
-  font-size: var(--step-display);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-  max-width: 10ch;
-}
-.about__portrait {
-  width: min(66vw, 420px);
-  aspect-ratio: 1;
-  margin-inline: auto;
-  margin-bottom: calc(clamp(28px, 4vw, 56px) * -1 - 2px);
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  text-align: center;
-  background: var(--sage);
-  color: var(--ink);
-  border-radius: 28%;
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-  border-end-end-radius: 0;
+.about__photo {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: clamp(112px, 32vw, 150px);
   overflow: hidden;
+  border-end-end-radius: calc(var(--r) * 0.8);
 }
-.about__portrait img {
+.about__photo img {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-/* the real photo is shown whole: the frame takes the photo's own proportions, nothing is cropped */
-.about__portrait--photo {
-  aspect-ratio: auto;
-  padding: 0;
-  /* a round corner the size the square frame had, not a stretched oval */
-  border-start-end-radius: clamp(64px, 8vw, 115px);
-}
-.about__portrait--photo img {
   height: auto;
 }
-.about__main {
+.about__photo--empty {
+  aspect-ratio: 900 / 1477;
   display: grid;
-  gap: 32px;
-  align-content: start;
+  place-items: center;
+  background: var(--sage);
+}
+.about__body {
+  display: grid;
+  gap: 22px;
+  padding: var(--pad);
+}
+.about h2 {
+  /* on a phone the heading sits beside the photo in the corner */
+  margin-inline-start: calc(clamp(112px, 32vw, 150px) - var(--pad) + 16px);
+  min-height: calc(clamp(112px, 32vw, 150px) * 1.641 - var(--pad) - 8px);
+  font-size: var(--step-head);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 .about__lead {
-  max-width: 34ch;
+  max-width: 40ch;
   font-size: var(--step-lead);
   line-height: 1.45;
   color: rgb(248 248 248 / 0.82);
 }
-/* Three credentials as a small bento: the diploma is the big sage card, the other two sit beside it. */
-.about__cards {
+.about__creds {
   display: grid;
-  gap: 12px;
+  gap: 16px;
 }
-.about__card {
+.about__list {
   display: grid;
-  align-content: start;
   gap: 10px;
-  padding: clamp(20px, 2vw, 28px);
-  background: #181818;
-  border-radius: calc(var(--r) * 0.7);
-  border-start-start-radius: 0;
 }
-.about__card h3 {
-  font-size: var(--step-lead);
-  line-height: 1.25;
+.about__list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  line-height: 1.45;
+}
+.about__list svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  translate: 0 3px;
+  fill: none;
+  stroke: var(--sage);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.about__list b {
+  font-weight: 600;
   color: var(--sage);
 }
-.about__card p {
-  font-size: var(--step-small);
-  line-height: 1.5;
+.about__note {
   color: rgb(248 248 248 / 0.72);
 }
-/* the diploma card: the real certificate on white paper, its heading and line under it */
-.about__card:first-child {
-  background: var(--white);
-  align-content: start;
-  gap: 12px;
-}
+/* the real certificate, small, on its white paper; it opens full size */
 .about__diploma {
   display: block;
-  margin: calc(clamp(20px, 2vw, 28px) * -1 + 8px);
-  margin-bottom: 4px;
-  border-radius: calc(var(--r) * 0.55);
-  border-start-start-radius: 0;
+  justify-self: start;
+  width: min(220px, 100%);
   overflow: hidden;
+  border-radius: 10px;
   background: var(--white);
-  box-shadow: inset 0 0 0 1px #e6e6e6; /* taste-skill-ignore: the paper edge of a certificate */
   transition: transform var(--t-hover) var(--ease-out);
 }
 .about__diploma img {
@@ -1683,73 +1676,52 @@ p {
   width: 100%;
   height: auto;
 }
-/* on a phone the certificate is shown whole but smaller, so the section stays short */
-@media (max-width: 899px) {
-  .about__diploma img {
-    max-height: 190px;
-    object-fit: contain;
-  }
-}
 @media (hover: hover) {
   .about__diploma:hover {
-    transform: scale(1.015);
+    transform: scale(1.03);
   }
 }
 .about__diploma:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
-.about__card:first-child h3 {
-  line-height: 1.2;
-  color: var(--ink);
-}
-.about__card:first-child p {
-  font-size: var(--step-body);
-  color: var(--ink);
-}
 @media (min-width: 900px) {
-  /* The photo stands the full height of the panel on one side; the heading, text, credentials and
-     button fill the other, so the two columns end together and nothing is left hanging. */
+  /* the photo becomes a full-height column at the panel's edge; the panel is as tall as the photo */
   .about {
     margin-inline: 20px;
-    grid-template-columns: min(28vw, 400px) 1fr;
-    grid-template-rows: auto 1fr;
-    grid-template-areas: "photo head" "photo main";
-    gap: 36px clamp(48px, 5vw, 88px);
+    display: grid;
+    grid-template-columns: clamp(300px, 29vw, 420px) 1fr;
+    align-items: center;
   }
-  .about__side {
-    display: contents;
+  .about__photo {
+    position: static;
+    width: 100%;
+    align-self: stretch;
+    display: flex;
+    align-items: flex-end;
+    border-end-end-radius: 0;
+    border-start-end-radius: clamp(64px, 8vw, 115px);
+  }
+  .about__body {
+    gap: 26px;
+    padding-block: var(--pad);
+    padding-inline: clamp(40px, 4.5vw, 80px) var(--pad);
   }
   .about h2 {
-    grid-area: head;
+    margin-inline-start: 0;
+    min-height: 0;
   }
-  .about__portrait {
-    grid-area: photo;
-    align-self: end;
-    width: 100%;
-    margin: 0;
-    margin-bottom: calc(clamp(28px, 4vw, 56px) * -1 - 2px);
+  .about__lead {
+    max-width: 56ch;
   }
-  .about__main {
-    grid-area: main;
-    display: flex;
-    flex-direction: column;
-    gap: 36px;
+  .about__creds {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 28px;
   }
-  .about__cards {
-    flex: 1;
-    grid-template-columns: 1.15fr 1fr;
-    min-height: 280px;
+  .about__diploma {
+    width: clamp(170px, 14vw, 220px);
   }
-  .about__card {
-    align-content: end;
-  }
-  .about__card:first-child h3 {
-    text-wrap: balance;
-  }
-}
-.about__card {
-  position: relative;
 }
 
 /* ---------- System screens in the "What we build" iPhone (data-ui fragments: an app's own look) ----------
@@ -3126,12 +3098,6 @@ html.a11y-still .clients__view {
     }
   }
 
-  /* About: the photo frame stays, at a size that does not take over the screen. */
-  .about__portrait {
-    width: min(64vw, 280px);
-    margin-inline: 0;
-    margin-bottom: 0;
-  }
 }
 
 /* ---------- Placeholder tag for missing details ---------- */
@@ -3370,7 +3336,7 @@ html.a11y-text-2 {
 html.a11y-contrast {
   --muted: #1a1a1a;
 }
-html.a11y-contrast :is(.hero__sub, .about__lead, .about__card p, .plan__for, .pay-card__label) {
+html.a11y-contrast :is(.hero__sub, .about__lead, .about__note, .plan__for, .pay-card__label) {
   color: #fff;
 }
 html.a11y-contrast :is(.build__hint, .note__head, .sketch__tag, .legal__date) {

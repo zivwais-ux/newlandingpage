@@ -149,8 +149,20 @@ try {
       (await page.locator(".hero__sub").innerText()).startsWith("במקום עוד קורס, בונים יחד"),
   );
   check("הפוטר: אין יותר בלוקים של אותיות", (await page.locator("footer svg.mark, footer .mark").count()) === 0);
-  const cards = await page.locator(".about__card h3").allInnerTexts();
-  check("עליי: שני כרטיסים, הראשון הוא התעודה, בלי לחזור על 'מנהל אתרים' מהפסקה", cards.length === 2 && !cards.join(" ").includes("מנהל אתרים") && cards[0].startsWith("בוגר קורס מפתחי AI באוניברסיטה העברית"), cards.join(" | "));
+  const creds = await page.locator(".about__list b").allInnerTexts();
+  const diplomaHref = await page.getAttribute(".about__diploma", "href");
+  check("עליי: שתי שורות הכשרה (הראשונה האוניברסיטה העברית) ותעודה שנפתחת בגודל מלא, בלי קופסאות ריקות", creds.length === 2 && creds[0].startsWith("בוגר קורס מפתחי AI באוניברסיטה העברית") && diplomaHref === "/img/diploma.webp" && (await page.locator(".about__card").count()) === 0, creds.join(" | "));
+  for (const [width, max] of [[1440, 820], [390, 1050]]) {
+    const ap = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+    await ap.goto(URL_, { waitUntil: "networkidle" });
+    const a = await ap.evaluate(() => {
+      const img = document.querySelector(".about__photo img").getBoundingClientRect();
+      const frame = document.querySelector(".about__photo").getBoundingClientRect();
+      return { h: Math.round(document.querySelector("#about").getBoundingClientRect().height), ratio: img.height / img.width, fits: img.height <= frame.height + 1 && img.width <= frame.width + 1 };
+    });
+    check(`${width}px: עליי: התמונה שלמה (בלי חיתוך) והחלק קצר`, Math.abs(a.ratio - 1477 / 900) < 0.01 && a.fits && a.h <= max, JSON.stringify(a));
+    await ap.close();
+  }
   check("עליי: פסקה אחת קצרה", (await page.locator(".about__lead").count()) === 1 && (await page.locator(".about__lead").innerText()).length <= 280);
   check(
     "הירו: הודעת הוואטסאפ הצפה היא ההודעה המוכנה, ושורת אמון של שלושה פריטים",
