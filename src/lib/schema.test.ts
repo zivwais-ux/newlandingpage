@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import * as content from "@/content/site";
-import { validateContent } from "./content";
+import { validateArticles, validateContent } from "./content";
+import { articles, articleWords } from "@/content/articles";
 import { contentSchema, footerMessageSchema, leadSchema, normalizeIsraeliPhone, toWhatsAppNumber } from "./schema";
 
 describe("התוכן של הדף (site.ts)", () => {
@@ -132,6 +133,17 @@ describe("footerMessageSchema (תיבת ההודעה בפוטר)", () => {
       const r = footerMessageSchema.safeParse(bad);
       expect(r.success).toBe(false);
       expect(r.error!.issues[0].message).toMatch(/[א-ת]/);
+    }
+  });
+});
+
+describe("המאמרים (articles.ts)", () => {
+  it("עוברים את הסכמה: חמישה מאמרים, בלי מחירים, לפחות 600 מילים", () => {
+    expect(() => validateArticles()).not.toThrow();
+    expect(articles).toHaveLength(5);
+    for (const a of articles) {
+      expect(articleWords(a)).toBeGreaterThanOrEqual(600);
+      expect(JSON.stringify(a)).not.toMatch(/₪|ש"ח|בחברה גדולה/);
     }
   });
 });

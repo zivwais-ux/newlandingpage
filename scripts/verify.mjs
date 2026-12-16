@@ -321,6 +321,49 @@ try {
     await lp.close();
   }
 
+  // מאמרים: קישור בפוטר בלבד (לא בתפריט העליון), עמוד עם 5 כרטיסים, וכל מאמר שלם
+  {
+    const links = await page.evaluate(() => ({
+      footer: !!document.querySelector('footer a[href="/articles"]'),
+      nav: !!document.querySelector('.topbar a[href*="/articles"], .nav a[href*="/articles"]'),
+    }));
+    check("מאמרים: קישור בפוטר, לא בתפריט העליון", links.footer && !links.nav, JSON.stringify(links));
+    for (const width of [1440, 390]) {
+      const ap = await browser.newPage({ viewport: { width, height: 900 } });
+      await ap.goto(URL_.replace(/\/$/, "") + "/articles", { waitUntil: "networkidle" });
+      const list = await ap.evaluate(() => ({
+        h1: document.querySelectorAll("h1").length,
+        cards: [...document.querySelectorAll(".acard a")].map((a) => a.getAttribute("href")),
+        side: document.documentElement.scrollWidth > innerWidth,
+      }));
+      check(`${width}px: עמוד המאמרים: כותרת אחת ו-5 כרטיסים, בלי גלילה הצידה`, list.h1 === 1 && list.cards.length === 5 && !list.side, JSON.stringify(list));
+      for (const href of list.cards) {
+        await ap.goto(URL_.replace(/\/$/, "") + href, { waitUntil: "networkidle" });
+        const art = await ap.evaluate(() => ({
+          h1: document.querySelectorAll("h1").length,
+          desc: (document.querySelector('meta[name="description"]')?.content || "").length,
+          canonical: document.querySelector('link[rel="canonical"]')?.href || "",
+          ld: [...document.querySelectorAll('script[type="application/ld+json"]')].some((s) => s.textContent.includes('"Article"')),
+          wa: document.querySelectorAll('.article__end a[href*="wa.me"]').length,
+          more: document.querySelectorAll(".article__more .acard a").length,
+          price: /₪/.test(document.body.innerText),
+          side: document.documentElement.scrollWidth > innerWidth,
+        }));
+        check(`${width}px: ${href}: כותרת, תיאור, קנוני, Article, וואטסאפ ו-2 מאמרים נוספים`, art.h1 === 1 && art.desc > 50 && art.canonical.endsWith(href) && art.ld && art.wa === 1 && art.more === 2 && !art.price && !art.side, JSON.stringify(art));
+      }
+      await ap.close();
+    }
+    // the prompt copies
+    const cp = await browser.newPage();
+    await cp.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await cp.goto(URL_.replace(/\/$/, "") + "/articles/landing-page-with-claude", { waitUntil: "networkidle" });
+    await cp.click(".prompt__copy");
+    await cp.waitForTimeout(150);
+    const clip = await cp.evaluate(() => navigator.clipboard.readText());
+    check("המדריך: כפתור ההעתקה מעתיק את הפרומפט", clip.startsWith("תבנה לי דף נחיתה") && (await cp.locator(".prompt__copy").innerText()).includes("הועתק"), clip.slice(0, 40));
+    await cp.close();
+  }
+
   // "מסלולים": ארבעה שמות בתיבות שצוירו בעט, עם חצים ביניהם; כל כפתור שולח הודעה עם שם המסלול
   for (const [width, height] of [[390, 844], [1440, 900]]) {
     const fp = await browser.newPage({ viewport: { width, height } });

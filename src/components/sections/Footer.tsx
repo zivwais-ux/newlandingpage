@@ -61,6 +61,11 @@ export function Footer() {
             </a>
           </li>
           <li>
+            <Link href="/articles" className="link">
+              {footer.articles}
+            </Link>
+          </li>
+          <li>
             <Link href="/accessibility" className="link">
               {footer.accessibility}
             </Link>

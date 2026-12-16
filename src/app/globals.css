@@ -3167,6 +3167,269 @@ html.a11y-still .clients__view {
   border-top: 1px solid #dcdcdc; /* taste-skill-ignore: a document's closing rule */
 }
 
+/* ---------- Articles: the list (linked from the footer only) and the article pages ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.articles,
+.article {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 56px var(--margin) clamp(72px, 8vw, 120px);
+}
+.articles h1 {
+  margin-top: 28px;
+  font-size: var(--step-display);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.articles__intro {
+  margin-top: 18px;
+  max-width: 46ch;
+  font-size: var(--step-lead);
+  line-height: 1.45;
+}
+.articles__grid {
+  margin-top: clamp(36px, 4vw, 56px);
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 900px) {
+  .articles__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .articles__grid--two {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+/* a card per article: white, one square corner like every card on the site, the tag in sage */
+.acard__link {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(22px, 2.2vw, 30px);
+  background: var(--white);
+  border-radius: calc(var(--r) * 0.7);
+  border-start-start-radius: 0;
+  transition: background-color var(--t-hover) ease, transform var(--t-hover) var(--ease-out);
+}
+@media (hover: hover) {
+  .acard__link:hover {
+    background: #eef3ef;
+    transform: translateY(-3px);
+  }
+}
+.acard__link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.acard__tag {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--sage);
+  color: var(--forest);
+  font-size: var(--step-small);
+  font-weight: 600;
+}
+.acard__link :is(h2, h3) {
+  font-size: clamp(1.3rem, 1.1rem + 0.5vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.acard__link p {
+  line-height: 1.55;
+}
+.acard__meta {
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+.acard__go {
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* the article: one reading column */
+.article {
+  max-width: 760px;
+}
+.article__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+.article__head {
+  margin-top: 32px;
+  display: grid;
+  gap: 16px;
+}
+.article__head .acard__tag {
+  justify-self: start;
+}
+.article__head h1 {
+  font-size: var(--step-head);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.article__meta {
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+.article__body {
+  margin-top: 36px;
+  display: grid;
+  gap: 18px;
+  font-size: var(--step-body);
+  line-height: 1.75;
+}
+.article__body h2 {
+  margin-top: 22px;
+  font-size: var(--step-statement);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.article__list {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 1.2em;
+  list-style: disc;
+}
+.article__list li::marker {
+  color: var(--accent);
+}
+/* numbered steps: the number in a forest disc, the step's name, then its text */
+.article__steps {
+  display: grid;
+  gap: 12px;
+  counter-reset: step;
+}
+.article__steps li {
+  counter-increment: step;
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 16px 20px;
+  padding-inline-start: 64px;
+  background: var(--white);
+  border-radius: 18px;
+  border-start-start-radius: 0;
+}
+.article__steps li::before {
+  content: counter(step);
+  position: absolute;
+  inset-inline-start: 18px;
+  top: 16px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--forest);
+  color: var(--sage);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.article__steps b {
+  font-weight: 600;
+}
+.article__tip {
+  padding: 18px 22px;
+  border-radius: 18px;
+  border-start-start-radius: 0;
+  background: #dfe9e2;
+}
+.article__tip b {
+  color: var(--forest);
+}
+/* the prompt: a dark box with a copy button, the text kept as written */
+.prompt {
+  overflow: hidden;
+  border-radius: 18px;
+  border-start-start-radius: 0;
+  background: var(--forest);
+  color: var(--forest-ink);
+}
+.prompt__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--forest-field);
+  font-size: var(--step-small);
+  font-weight: 600;
+}
+.prompt__copy {
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--sage);
+  color: var(--forest);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--t-press) ease;
+}
+.prompt__copy:active {
+  transform: scale(0.96);
+}
+.prompt__copy:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 2px;
+}
+.prompt__text {
+  margin: 0;
+  padding: 18px;
+  font-family: inherit;
+  font-size: 0.95em;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.article__end {
+  margin-top: 48px;
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  padding: clamp(24px, 3vw, 36px);
+  border-radius: var(--r);
+  border-start-start-radius: 0;
+  background: var(--sage);
+}
+.article__end h2 {
+  font-size: var(--step-statement);
+  font-weight: 600;
+}
+.article__end p {
+  line-height: 1.65;
+}
+.article__more {
+  margin-top: 56px;
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.article__more h2 {
+  font-size: var(--step-statement);
+  font-weight: 600;
+}
+.article__more .articles__grid {
+  margin-top: 0;
+  width: 100%;
+}
+
 /* ---------- Accessibility widget: a fixed button and its panel; each setting is a class on <html> ---------- */
 .a11y__toggle {
   position: fixed;

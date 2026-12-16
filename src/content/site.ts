@@ -448,4 +448,5 @@ export const footer = {
   accessibility: "הצהרת נגישות",
   privacy: "מדיניות פרטיות",
   terms: "תקנון",
+  articles: "מאמרים",
 };

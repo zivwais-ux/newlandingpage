@@ -210,6 +210,7 @@ export const contentSchema = z.object({
     accessibility: text,
     privacy: text,
     terms: text,
+    articles: text.max(16),
   }),
 });
 
@@ -241,3 +242,30 @@ export const leadSchema = z.object({
 });
 
 export type Lead = z.infer<typeof leadSchema>;
+
+// ---------- המאמרים (src/content/articles.ts) ----------
+const noPrice = (v: string) => !/₪|ש"ח|ש״ח|שקלים/.test(v);
+const articleText = text.refine(noPrice, "בלי מחירים במאמרים");
+const articleBlock = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("p"), text: articleText }),
+  z.object({ type: z.literal("h2"), text: articleText.max(70) }),
+  z.object({ type: z.literal("list"), items: z.array(articleText).min(2) }),
+  z.object({ type: z.literal("steps"), items: z.array(z.object({ title: articleText.max(70), text: articleText })).min(2) }),
+  z.object({ type: z.literal("tip"), text: articleText }),
+  z.object({ type: z.literal("prompt"), label: text.max(30), text: articleText }),
+]);
+export const articleSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "כתובת המאמר באנגלית, באותיות קטנות ומקפים"),
+  title: articleText.max(80),
+  description: articleText.max(160, "תיאור ל-SEO עד 160 תווים"),
+  excerpt: articleText.max(140),
+  tag: text.max(16),
+  published: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  keywords: z.array(text).min(3),
+  body: z.array(articleBlock).min(6),
+  closing: articleText,
+});
+export const articlesSchema = z
+  .array(articleSchema)
+  .min(3, "בעמוד המאמרים יש לפחות שלושה מאמרים")
+  .refine((a) => new Set(a.map((x) => x.slug)).size === a.length, "כל מאמר עם כתובת משלו");
