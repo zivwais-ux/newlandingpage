@@ -2,6 +2,6 @@
   "name": "pilates-ai-reel",
   "private": true,
   "type": "module",
-  "scripts": { "render": "node render.mjs && python3 audio.py && sh mux.sh" },
+  "scripts": { "render": "python3 voice.py && node render.mjs && python3 audio.py && sh mux.sh" },
   "dependencies": { "three": "^0.180.0", "@fontsource/heebo": "^5.2.0" }
 }

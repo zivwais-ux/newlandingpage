@@ -305,7 +305,7 @@ function drawSiteL(t) {
   });
   scan(x, siteL, clamp((t - 16.8) / 1.3)); siteL.end();
 }
-const FACTS = [['שיעור ניסיון 50 ש"ח', 20.75], ['ערב ב-18:00 וב-19:00', 21.95], ['חניה חינם', 23.05], ['עד 4 מתאמנות', 23.75]];
+const FACTS = [['שיעור ניסיון 50 ש"ח', 20.75], ['ערב ב-18:00 וב-19:00', 21.95], ['חניה חינם', 23.05], ['עד 4 בקבוצה', 23.75]];
 function drawSiteR(t) {
   const x = siteR.begin(.75), w = siteR.w; siteHead(x, siteR, 'האתר של סטודיו ימין');
   FACTS.forEach(([s, at], i) => {
@@ -319,7 +319,7 @@ function drawSiteR(t) {
 }
 function drawCta(t) {
   const sent = seg(t, 32.3, 32.6, out), x = cta.begin(.6 + .4 * sent), w = cta.w, h = cta.h, typed = Math.floor(clamp((t - 31.2) / .4) * 2 + .001);
-  if (typed) text(x, 'AI'.slice(0, typed), w - 90, h / 2 + 48, 136, { w: 900, col: WHITE }); else text(x, 'כתבי תגובה', w - 90, h / 2 + 32, 88, { w: 500, col: DIM });
+  if (typed) text(x, 'AI'.slice(0, typed), w - 90, h / 2 + 48, 136, { w: 900, col: WHITE }); else text(x, 'כתבו תגובה', w - 90, h / 2 + 32, 88, { w: 500, col: DIM });
   if (typed && sent < .5 && Math.floor(t * 3.4) % 2 === 0) { x.fillStyle = G; x.fillRect(w - 90 - (typed === 1 ? 105 : 150), h / 2 - 62, 7, 120); }
   const press = win(t, 32.25, 32.6, .15), r = 98 * (1 - .14 * press); x.save(); x.shadowColor = G; x.shadowBlur = 20 + 40 * sent; x.fillStyle = typed ? G : 'rgba(61,255,151,.35)'; x.beginPath(); x.arc(150, h / 2, r, 0, 7); x.fill(); x.restore();
   if (sent > .3) check(x, 150, h / 2, 82, seg(t, 32.4, 32.8), '#04140b');
@@ -398,11 +398,11 @@ const CAPS = [
   { a: 12.0, b: 15.5, y: 330, s: 142, l: [['הקטע? השני', 12.05, 12.6], ['דווקא *טוב *יותר.', 12.8, 13.4]] },
   { a: 15.55, b: 17.2, y: 318, s: 124, l: [['אבל באתר כתוב *רק:', 15.6, 16.2]] },
   { a: 17.2, b: 19.1, y: 318, s: 100, l: [['ויש כאלה *בלי *אתר, רק אינסטגרם', 17.25, 18.0]] },
-  { a: 19.1, b: 24.95, y: 318, s: 124, l: [['מי שנבחרה כתבה *עובדות', 19.2, 20.2]] },
-  { a: 25.0, b: 27.35, y: 370, s: 168, l: [['ה-AI *לא *מנחש.', 25.05, 25.7], ['הוא *מעתיק', 26.0, 26.3], ['את מה שכתבת.', 26.55, 26.95]] },
+  { a: 19.1, b: 24.95, y: 318, s: 124, l: [['מי שנבחר כתב *עובדות', 19.2, 20.2]] },
+  { a: 25.0, b: 27.35, y: 370, s: 168, l: [['ה-AI *לא *מנחש.', 25.05, 25.7], ['הוא *מעתיק', 26.0, 26.3], ['את מה שכתבתם.', 26.55, 26.95]] },
   { a: 27.35, b: 29.15, y: 440, s: 196, l: [['מי שלא כתוב', 27.4, 27.8], ['*לא *קיים.', 28.1, 28.4]] },
-  { a: 29.2, b: 30.95, y: 330, s: 142, l: [['בדקי את', 29.25, 29.45], ['העסק שלך *הערב.', 29.6, 30.2]] },
-  { a: 30.95, b: 99, y: 330, s: 160, l: [['כתבי *"AI"', 31.0, 31.35], ['בתגובות', 31.7, 31.7]] },
+  { a: 29.2, b: 30.95, y: 330, s: 142, l: [['בדקו את', 29.25, 29.45], ['העסק שלכם *הערב.', 29.6, 30.2]] },
+  { a: 30.95, b: 99, y: 330, s: 160, l: [['כתבו *"AI"', 31.0, 31.35], ['בתגובות', 31.7, 31.7]] },
 ];
 function captions(t) {
   const g = X.createLinearGradient(0, 0, 0, 760); g.addColorStop(0, 'rgba(0,6,3,.72)'); g.addColorStop(.6, 'rgba(0,6,3,.42)'); g.addColorStop(1, 'rgba(0,6,3,0)'); X.fillStyle = g; X.fillRect(0, 0, W, 760);
@@ -424,19 +424,23 @@ function captions(t) {
   if (k > 0) {
     X.save(); X.globalAlpha = k; X.textAlign = 'center'; X.shadowColor = 'rgba(0,0,0,.95)'; X.shadowBlur = 30; X.fillStyle = WHITE;
     const yy = 1435 + (1 - k) * 30; const q = X.createLinearGradient(0, 1310, 0, 1720); q.addColorStop(0, 'rgba(0,6,3,0)'); q.addColorStop(.35, 'rgba(0,6,3,.72)'); q.addColorStop(.8, 'rgba(0,6,3,.72)'); q.addColorStop(1, 'rgba(0,6,3,0)'); X.save(); X.shadowBlur = 0; X.fillStyle = q; X.fillRect(0, 1310, W, 410); X.restore();
-    X.fillStyle = G; X.font = font(900, 84); X.fillText('ואשלח לך בדיקה חינם', W / 2, yy); X.fillStyle = WHITE; X.font = font(700, 62); X.fillText('מה ה-AI יודע על העסק שלך', W / 2, yy + 84);
+    X.fillStyle = G; X.font = font(900, 84); X.fillText('ואשלח לכם בדיקה חינם', W / 2, yy); X.fillStyle = WHITE; X.font = font(700, 62); X.fillText('מה ה-AI יודע על העסק שלכם', W / 2, yy + 84);
     X.globalAlpha = seg(t, 33.1, 33.5) * .8; X.font = font(500, 44); X.fillText('זיו ויסמן, מודיעין', W / 2, yy + 168); X.restore();
   }
 }
 
 /* ---------- timeline ---------- */
-window.renderFrame = t => {
+// timing.json (written by voice.py) stretches the scene clock so each caption lands on its spoken word
+const timing = await fetch('/timing.json').then(r => r.ok ? r.json() : null).catch(() => null);
+const warp = (k, T) => { if (!timing) return T; const a = timing[k], x = clamp(T * 30, 0, a.length - 1), i = Math.min(a.length - 2, x | 0); return lerp(a[i], a[i + 1], x - i); };
+window.renderFrame = T => {
+  const t = warp('fine', T), camT = warp('cam', T);
   const chosen = seg(t, 2.25, 2.7, out);                                    // "only one"
   // left studio: dims when not chosen, comes alive in the twist, dissolves on "does not exist", returns as "your business"
   const alive = seg(t, 12.3, 13.3) * (1 - seg(t, 25, 26));
   const back = seg(t, 29.15, 30.5, k => k);
   const litL = clamp(1 - chosen * .85 + alive * .85 + back), litR = lerp(1, .55, seg(t, 12, 13)) + .45 * seg(t, 19, 20);
-  L.setSign(t > 28.95 ? 'העסק שלך' : 'שמאל'); R.setSign('ימין');
+  L.setSign(t > 28.95 ? 'העסק שלכם' : 'שמאל'); R.setSign('ימין');
   L.update(t, { lit: litL, neonK: clamp(.62 - .6 * chosen + .5 * alive + .75 * back), warm: clamp(1 - .92 * chosen + .95 * alive + back), dis: t < 29.2 ? seg(t, 27.95, 29.1, x => x) : 1 - back, starK: 1 });
   R.update(t, { lit: litR, neonK: .62 + .38 * chosen - .5 * seg(t, 12, 13) + .5 * seg(t, 19, 20) - .6 * seg(t, 29, 30), warm: 1 - .6 * seg(t, 29, 30), starK: 1, tw: 0 });
 
@@ -449,10 +453,10 @@ window.renderFrame = t => {
 
   dust.position.set(Math.sin(t * .12) * .4, t * .035, 0);
   key.intensity = 420 * (1 - .35 * seg(t, 25, 26) + .3 * seg(t, 29, 30));
-  const v = [1, 2, 3, 4, 5, 6, 7].map(c => hermite(c, t));
+  const v = [1, 2, 3, 4, 5, 6, 7].map(c => hermite(c, camT));
   camera.position.set(v[0], v[1], v[2]); camera.lookAt(v[3], v[4], v[5]); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
   renderReflection(); renderer.setRenderTarget(main); renderer.render(scene, camera);
-  post(t, v[2] - v[6], 1.75, 1.12);
+  post(T, v[2] - v[6], 1.75, 1.12);
   X.globalAlpha = 1; X.drawImage(renderer.domElement, 0, 0); captions(t);
 };
 window.grab = (t, q = .96) => { window.renderFrame(t); return o2.toDataURL('image/jpeg', q); };

@@ -1,8 +1,11 @@
 """Synthesises the soundtrack (no samples). If voice.wav exists beside this file, it is mixed in and the music ducks under it."""
-import numpy as np, wave, os, subprocess
+import numpy as np, wave, os, subprocess, json
 SR=48000; D=34.8; N=int(SR*D); here=os.path.dirname(os.path.abspath(__file__)); rng=np.random.default_rng(7)
 mus=np.zeros((N,2)); fx=np.zeros((N,2))
+tj=os.path.join(here,'timing.json'); tm=json.load(open(tj))['fine'] if os.path.exists(tj) else [0,D]; tx=np.linspace(0,D,len(tm))
+scn=lambda T:float(np.interp(T,tx,tm))            # output time -> scene time
 def add(b,s,t,g=1,pan=0):
+    if b is fx: t=float(np.interp(t,tm,tx))        # effects are written in scene time
     i=int(t*SR); s=s[:max(0,N-i)]; b[i:i+len(s),0]+=s*g*np.cos((pan+1)*np.pi/4)*1.41; b[i:i+len(s),1]+=s*g*np.sin((pan+1)*np.pi/4)*1.41
 T=lambda d:np.arange(int(d*SR))/SR
 def filt(x,lo,hi):
@@ -22,11 +25,11 @@ for b in range(int(D/2.4)+1):
     if t0>D-3: continue
     for s in range(8):
         tt=t0+s*beat/2
-        if 25<=tt<29: continue          # the key sentence gets air
+        if 25<=scn(tt)<29: continue          # the key sentence gets air
         m=c[[0,2,3,2,1,2,3,2][s]]+12; q=T(.28); add(mus,(np.sin(2*np.pi*hz(m)*q)+.3*np.sin(4*np.pi*hz(m)*q))*np.exp(-q*15)*np.minimum(1,q*250),tt,.05,.35*(-1)**s)
     for s in range(4):
         tt=t0+s*beat
-        if tt<3 or 25<=tt<29.1: continue
+        if scn(tt)<3 or 25<=scn(tt)<29.1: continue
         q=T(.3); add(mus,np.sin(2*np.pi*(48*q+4*(1-np.exp(-q*30))))*np.exp(-q*13),tt,.17)
 # effects, on picture
 add(fx,boom(),0,.42); add(fx,bell(880),.05,.05)

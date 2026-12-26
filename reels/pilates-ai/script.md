@@ -8,11 +8,11 @@
 | 0:03–0:08 | לקוחה שואלת: איפה יש פילאטיס מכשירים במודיעין, עם שיעור ניסיון בערב וחניה? |
 | 0:08–0:12 | תשובה אחת: סטודיו ימין. השני? מבחינת ה-AI, הוא לא קיים. |
 | 0:12–0:19 | הקטע? השני דווקא טוב יותר. יותר שיעורי ערב, קבוצות קטנות. אבל באתר שלו כתוב רק "חוויה של גוף ונפש". |
-| 0:19–0:25 | מי שנבחרה כתבה עובדות: ניסיון בחמישים שקל. ערב בשש ובשבע. חניה חינם. עד ארבע מתאמנות. |
-| 0:25–0:29 | ה-AI לא מנחש. הוא מעתיק את מה שכתבת. מי שלא כתוב, לא קיים. |
-| 0:29–0:34.8 | בדקי את העסק שלך הערב. כתבי AI בתגובות, ואשלח לך בדיקה חינם: מה ה-AI יודע על העסק שלך. |
+| 0:19–0:25 | מי שנבחר כתב עובדות: שיעור ניסיון, חמישים שקל. ערב בשש ובשבע. חניה חינם. עד ארבעה בקבוצה. |
+| 0:25–0:29 | ה-AI לא מנחש. הוא מעתיק את מה שכתבתם. מי שלא כתוב, לא קיים. |
+| 0:29–0:34.8 | בדקו את העסק שלכם הערב. כתבו AI בתגובות, ואשלח לכם בדיקה חינם: מה ה-AI יודע על העסק שלכם. |
 
-להקליט ברצף אחד מתחילת הסרטון, לשמור כ-`voice.wav` בתיקייה הזאת ולהריץ `python3 audio.py && sh mux.sh`. המוזיקה יורדת לבד מתחת לקול.
+הקול הנוכחי: ElevenLabs v4, הקול Roee, בקובץ `voice-take.mp3`. `voice.py` מקצר שתיקות ומסנכרן את התמונה למילים, לכן הזמנים בטבלה מקורבים. קול חדש דורש עדכון של זמני המילים ב-`voice.py` (הרשימה `A`).
 
 ## פרומפטים לסצנות
 
@@ -53,7 +53,7 @@ Style: premium, meticulous 3D explainer animation in the look of a high-end tech
 ### 5. הניגוד (0:19–0:25)
 
 ```text
-Scene 5 of 7, 6 seconds. Smooth lateral pan from the left studio to the identical right studio (sign "ימין"). The same style of glass website window rises, but this one fills with facts. Four rows light up solid green one after another, each with a drawn check mark: "שיעור ניסיון 50 ש"ח", "ערב ב-18:00 וב-19:00", "חניה חינם", "עד 4 מתאמנות". Headline: "מי שנבחרה כתבה עובדות" (green: "עובדות"). Camera: slow push-in, the last row holds for one second.
+Scene 5 of 7, 6 seconds. Smooth lateral pan from the left studio to the identical right studio (sign "ימין"). The same style of glass website window rises, but this one fills with facts. Four rows light up solid green one after another, each with a drawn check mark: "שיעור ניסיון 50 ש"ח", "ערב ב-18:00 וב-19:00", "חניה חינם", "עד 4 בקבוצה". Headline: "מי שנבחר כתב עובדות" (green: "עובדות"). Camera: slow push-in, the last row holds for one second.
 
 Style: premium, meticulous 3D explainer animation in the look of a high-end technology company film, vertical 9:16, 1080x1920, 30 fps. Deep black background with a dark green tint, bright neon green (#3DFF97) thin contour lines and graphics, large crisp white Hebrew text (right-to-left, heavy geometric sans-serif) with only the key word in neon green. Soft studio lighting, subtle soft shadows, faint blurred floor reflections, gentle bloom, shallow depth of field, slight film grain. Smooth continuous camera with eased motion, no hard cuts, no jumps. Text appears word by word in sync with the narration. No realistic faces, no people, no logos, no clip art, no cartoon characters, no template look, no English on screen except "AI" and "ChatGPT". Keep text out of the top 10% and the bottom 17% of the frame.
 ```
@@ -61,7 +61,7 @@ Style: premium, meticulous 3D explainer animation in the look of a high-end tech
 ### 6. המשפט המרכזי (0:25–0:29)
 
 ```text
-Scene 6 of 7, 4 seconds. Camera pulls back and up to two identical three-storey 3D Pilates studio buildings standing side by side, matte dark green-grey walls, glass shopfront with two reformer machines and a green exercise ball inside, neon green contour edges; the left sign reads "שמאל", the right sign reads "ימין"; five neon green stars above each, now in the lower half of the frame. The left one is dark, the right one lit. Very large text fills the upper half: "ה-AI לא מנחש. הוא מעתיק את מה שכתבת." (green: "לא מנחש", "מעתיק"), then even larger: "מי שלא כתוב לא קיים." (green: "לא קיים"). On "לא קיים" the left building dissolves from the roof down with glowing green edges until nothing is left. Hold the emptiness for a beat.
+Scene 6 of 7, 4 seconds. Camera pulls back and up to two identical three-storey 3D Pilates studio buildings standing side by side, matte dark green-grey walls, glass shopfront with two reformer machines and a green exercise ball inside, neon green contour edges; the left sign reads "שמאל", the right sign reads "ימין"; five neon green stars above each, now in the lower half of the frame. The left one is dark, the right one lit. Very large text fills the upper half: "ה-AI לא מנחש. הוא מעתיק את מה שכתבתם." (green: "לא מנחש", "מעתיק"), then even larger: "מי שלא כתוב לא קיים." (green: "לא קיים"). On "לא קיים" the left building dissolves from the roof down with glowing green edges until nothing is left. Hold the emptiness for a beat.
 
 Style: premium, meticulous 3D explainer animation in the look of a high-end technology company film, vertical 9:16, 1080x1920, 30 fps. Deep black background with a dark green tint, bright neon green (#3DFF97) thin contour lines and graphics, large crisp white Hebrew text (right-to-left, heavy geometric sans-serif) with only the key word in neon green. Soft studio lighting, subtle soft shadows, faint blurred floor reflections, gentle bloom, shallow depth of field, slight film grain. Smooth continuous camera with eased motion, no hard cuts, no jumps. Text appears word by word in sync with the narration. No realistic faces, no people, no logos, no clip art, no cartoon characters, no template look, no English on screen except "AI" and "ChatGPT". Keep text out of the top 10% and the bottom 17% of the frame.
 ```
@@ -69,7 +69,7 @@ Style: premium, meticulous 3D explainer animation in the look of a high-end tech
 ### 7. קריאה לפעולה (0:29–0:34.8)
 
 ```text
-Scene 7 of 7, 5.8 seconds. Camera glides to the empty space on the left. The building re-forms from the ground up with glowing green edges, fully lit, and its sign now reads "העסק שלך". Headline: "בדקי את העסק שלך הערב." A glass comment field flips in with the placeholder "כתבי תגובה", the letters "AI" are typed into it, the round green send button is pressed and turns into a check mark. Headline: "כתבי "AI" בתגובות" (green: "AI"). Below: "ואשלח לך בדיקה חינם" in green, "מה ה-AI יודע על העסק שלך" in white, small signature "זיו ויסמן, מודיעין". Camera: slow push-in, final frame holds for 1.5 seconds.
+Scene 7 of 7, 5.8 seconds. Camera glides to the empty space on the left. The building re-forms from the ground up with glowing green edges, fully lit, and its sign now reads "העסק שלכם". Headline: "בדקו את העסק שלכם הערב." A glass comment field flips in with the placeholder "כתבו תגובה", the letters "AI" are typed into it, the round green send button is pressed and turns into a check mark. Headline: "כתבו "AI" בתגובות" (green: "AI"). Below: "ואשלח לכם בדיקה חינם" in green, "מה ה-AI יודע על העסק שלכם" in white, small signature "זיו ויסמן, מודיעין". Camera: slow push-in, final frame holds for 1.5 seconds.
 
 Style: premium, meticulous 3D explainer animation in the look of a high-end technology company film, vertical 9:16, 1080x1920, 30 fps. Deep black background with a dark green tint, bright neon green (#3DFF97) thin contour lines and graphics, large crisp white Hebrew text (right-to-left, heavy geometric sans-serif) with only the key word in neon green. Soft studio lighting, subtle soft shadows, faint blurred floor reflections, gentle bloom, shallow depth of field, slight film grain. Smooth continuous camera with eased motion, no hard cuts, no jumps. Text appears word by word in sync with the narration. No realistic faces, no people, no logos, no clip art, no cartoon characters, no template look, no English on screen except "AI" and "ChatGPT". Keep text out of the top 10% and the bottom 17% of the frame.
 ```
