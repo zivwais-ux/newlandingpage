@@ -1,8 +1,8 @@
 """Synthesises the soundtrack (no samples). If voice.wav exists beside this file, it is mixed in and the music ducks under it."""
 import numpy as np, wave, os, subprocess, json
-SR=48000; D=34.8; N=int(SR*D); here=os.path.dirname(os.path.abspath(__file__)); rng=np.random.default_rng(7)
+here=os.path.dirname(os.path.abspath(__file__)); tj=os.path.join(here,'timing.json'); tmg=json.load(open(tj)); SR=48000; D=tmg['duration']; N=int(SR*D); rng=np.random.default_rng(7)
 mus=np.zeros((N,2)); fx=np.zeros((N,2))
-tj=os.path.join(here,'timing.json'); tm=json.load(open(tj))['fine'] if os.path.exists(tj) else [0,D]; tx=np.linspace(0,D,len(tm))
+tm=tmg['fine']; tx=np.linspace(0,D,len(tm))
 scn=lambda T:float(np.interp(T,tx,tm))            # output time -> scene time
 def add(b,s,t,g=1,pan=0):
     if b is fx: t=float(np.interp(t,tm,tx))        # effects are written in scene time

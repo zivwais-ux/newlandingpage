@@ -1,7 +1,7 @@
 // node render.mjs            -> all frames to frames/   |   node render.mjs 1.5 9 -> stills of those seconds
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const root = import.meta.dirname, FPS = 30, N = 1044, WORKERS = 4, OUT = process.env.OUT || path.join(root, 'frames');
+const root = import.meta.dirname, FPS = 60, DUR = JSON.parse(fs.readFileSync(path.join(root, 'timing.json'))).duration, N = Math.round(DUR * FPS), WORKERS = 4, OUT = process.env.OUT || path.join(root, 'frames');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/' ? 'index.html' : q.url); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': mime[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }).listen(0);
 const url = `http://127.0.0.1:${srv.address().port}/`; fs.mkdirSync(OUT, { recursive: true });

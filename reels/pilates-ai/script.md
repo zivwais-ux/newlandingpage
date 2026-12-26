@@ -1,18 +1,20 @@
-# רילס: שני סטודיואים (34.8 שניות, 9:16)
+# רילס: שני סטודיואים (46 שניות, 9:16, 60 פריימים לשנייה)
 
 ## קריינות להקלטה
 
 | זמן | טקסט |
 |---|---|
-| 0:00–0:03 | שני סטודיואים. אותו דירוג. ChatGPT ממליץ רק על אחד. |
-| 0:03–0:08 | לקוחה שואלת: איפה יש פילאטיס מכשירים במודיעין, עם שיעור ניסיון בערב וחניה? |
-| 0:08–0:12 | תשובה אחת: סטודיו ימין. השני? מבחינת ה-AI, הוא לא קיים. |
-| 0:12–0:19 | הקטע? השני דווקא טוב יותר. יותר שיעורי ערב, קבוצות קטנות. אבל באתר שלו כתוב רק "חוויה של גוף ונפש". |
-| 0:19–0:25 | מי שנבחר כתב עובדות: שיעור ניסיון, חמישים שקל. ערב בשש ובשבע. חניה חינם. עד ארבעה בקבוצה. |
-| 0:25–0:29 | ה-AI לא מנחש. הוא מעתיק את מה שכתבתם. מי שלא כתוב, לא קיים. |
-| 0:29–0:34.8 | בדקו את העסק שלכם הערב. כתבו AI בתגובות, ואשלח לכם בדיקה חינם: מה ה-AI יודע על העסק שלכם. |
+| 0:00–0:04 | שני סטודיואים. אותו דירוג. ChatGPT ממליץ רק על אחד. |
+| 0:04–0:10 | לקוחה שואלת: איפה יש פילאטיס מכשירים במודיעין, עם שיעור ניסיון בערב וחניה? |
+| 0:10–0:15 | תשובה אחת: סטודיו ימין. השני? מבחינת ה-AI, הוא לא קיים. |
+| 0:15–0:24 | הקטע? השני דווקא טוב יותר. יותר שיעורי ערב, קבוצות קטנות. אבל באתר שלו כתוב רק "חוויה של גוף ונפש". |
+| 0:24–0:32 | מי שנבחר כתב עובדות: שיעור ניסיון, חמישים שקל. ערב בשש ובשבע. חניה חינם. עד ארבעה בקבוצה. |
+| 0:32–0:37 | ה-AI לא מנחש. הוא מעתיק את מה שכתבתם. מי שלא כתוב, לא קיים. |
+| 0:37–0:46 | בדקו את העסק שלכם הערב. כתבו AI בתגובות, ואשלח לכם בדיקה חינם: מה ה-AI יודע על העסק שלכם. |
 
-הקול הנוכחי: ElevenLabs v4, הקול Roee, בקובץ `voice-take.mp3`. `voice.py` מקצר שתיקות ומסנכרן את התמונה למילים, לכן הזמנים בטבלה מקורבים. קול חדש דורש עדכון של זמני המילים ב-`voice.py` (הרשימה `A`).
+הקול הנוכחי: ElevenLabs v4, הקול Roee, בקובץ `voice-take.mp3`. `voice.py` קובע את הקצב (`TEMPO`) ואת אורך ההפסקות, ומסנכרן את התמונה לכל מילה. קול חדש דורש עדכון של זמני המילים שם (הרשימות `W` ו-`A`).
+
+הפרומפטים שלמטה נכתבו לגרסה המקורית של 35 שניות, והזמנים שבהם מתייחסים אליה.
 
 ## פרומפטים לסצנות
 
@@ -45,7 +47,7 @@ Style: premium, meticulous 3D explainer animation in the look of a high-end tech
 ### 4. הטוויסט (0:12–0:19)
 
 ```text
-Scene 4 of 7, 7 seconds. Camera glides from the wide view to the dark left studio (sign "שמאל"). Its interior and neon lights come up warm and full. Headline: "הקטע? השני דווקא טוב יותר." (green: "טוב יותר"). Two glass pills with check marks rotate in: "יותר שיעורי ערב", "קבוצות קטנות". At 3.5 s a dark glass website window rises in front of the building, showing only "חוויה של גוף ונפש" and a lot of empty space. A green scan line sweeps down and reveals three dashed empty rows: "מחיר: לא כתוב", "שעות: לא כתוב", "חניה: לא כתוב". Headlines: "אבל באתר כתוב רק:" and then "ויש כאלה בלי אתר, רק אינסטגרם".
+Scene 4 of 7, 7 seconds. Camera glides from the wide view to the dark left studio (sign "שמאל"). Its interior and neon lights come up warm and full. Headline: "הקטע? השני דווקא טוב יותר." (green: "טוב יותר"). Two glass pills with check marks rotate in: "יותר שיעורי ערב", "קבוצות קטנות". At 3.5 s a dark glass website window rises in front of the building, showing only "חוויה של גוף ונפש" and a lot of empty space. A green scan line sweeps down and reveals three dashed empty rows: "מחיר: לא כתוב", "שעות: לא כתוב", "חניה: לא כתוב". Headline: "אבל באתר שלו כתוב רק:".
 
 Style: premium, meticulous 3D explainer animation in the look of a high-end technology company film, vertical 9:16, 1080x1920, 30 fps. Deep black background with a dark green tint, bright neon green (#3DFF97) thin contour lines and graphics, large crisp white Hebrew text (right-to-left, heavy geometric sans-serif) with only the key word in neon green. Soft studio lighting, subtle soft shadows, faint blurred floor reflections, gentle bloom, shallow depth of field, slight film grain. Smooth continuous camera with eased motion, no hard cuts, no jumps. Text appears word by word in sync with the narration. No realistic faces, no people, no logos, no clip art, no cartoon characters, no template look, no English on screen except "AI" and "ChatGPT". Keep text out of the top 10% and the bottom 17% of the frame.
 ```

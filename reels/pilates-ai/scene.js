@@ -12,6 +12,15 @@ const out = k => 1 - Math.pow(1 - k, 4);
 const seg = (t, a, b, e = io) => e(clamp((t - a) / (b - a)));
 const win = (t, a, b, f = .4) => seg(t, a, a + f, out) * (1 - seg(t, b - f, b));
 
+/* ---------- clock ---------- */
+// timing.json (written by voice.py): output time -> scene time, plus the moment each word is heard
+const timing = await fetch('/timing.json').then(r => r.ok ? r.json() : null).catch(() => null);
+const warp = (k, T) => { if (!timing) return T; const a = timing[k], x = clamp(T * 30, 0, a.length - 1), i = Math.min(a.length - 2, x | 0); return lerp(a[i], a[i + 1], x - i); };
+const unwarp = t => { if (!timing || t <= 0) return t; const a = timing.fine, n = a.length - 1; if (t >= a[n]) return n / 30 + t - a[n]; let i = 0; while (a[i + 1] < t) i++; return (i + (t - a[i]) / Math.max(1e-6, a[i + 1] - a[i])) / 30; };
+const bare = s => s.replace(/[*".:?,]/g, '');
+let heard = -1; // nearest later occurrence of the word; words that are not spoken keep their written time
+const spoken = (s, T) => { let best = -1, d = 1.3; timing?.words.forEach(([w, at], i) => { if (i > heard && w === bare(s) && Math.abs(at - T) < d) { d = Math.abs(at - T); best = i; } }); if (best < 0) return T; heard = best; return timing.words[best][1]; };
+
 /* ---------- fonts ---------- */
 for (const w of [500, 700, 900]) for (const [s, r] of [['hebrew', 'U+0590-05FF,U+20AA,U+FB1D-FB4F'], ['latin', 'U+0000-00FF,U+2013-2026']]) {
   const f = new FontFace('Heebo', `url(/node_modules/@fontsource/heebo/files/heebo-${s}-${w}-normal.woff2)`, { weight: w, unicodeRange: r });
@@ -52,6 +61,19 @@ const fill = new THREE.DirectionalLight(0x9fd8bd, .25); fill.position.set(5, 4, 
   const p = new THREE.Mesh(new THREE.PlaneGeometry(50, 36), m); p.position.set(0, 5, -12); scene.add(p);
 }
 
+/* ---------- distant city: tiny lit windows that the lens turns into bokeh ---------- */
+const city = (() => {
+  const f = i => Math.abs(Math.sin(i * 91.7) * 43758.5453) % 1, wins = [], blocks = [];
+  for (let b = 0, x = -13; x < 13; b++) { const w = 1.3 + f(b) * 1.7, h = 3 + f(b + 50) * 5.5, z = -8.5 - f(b + 90) * 3; blocks.push([x + w / 2, h, z, w]);
+    for (let i = .3; i < w - .2; i += .42) for (let y = .8; y < h - .3; y += .55) { const k = f(i * 31 + y * 17 + b * 7); if (k > .66) wins.push([x + i, y, z + .06, k]); } x += w + .25 + f(b + 20) * .7; }
+  const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0x030a07, fog: false }), blocks.length), q = new THREE.Matrix4();
+  blocks.forEach(([x, h, z, w], i) => m.setMatrixAt(i, q.makeScale(w, h, .1).setPosition(x, h / 2, z)));
+  const l = new THREE.InstancedMesh(new THREE.PlaneGeometry(.17, .24), new THREE.MeshBasicMaterial({ fog: false }), wins.length), c = new THREE.Color();
+  wins.forEach(([x, y, z], i) => l.setMatrixAt(i, q.identity().setPosition(x, y, z))); m.frustumCulled = l.frustumCulled = false; scene.add(m, l);
+  return t => { wins.forEach(([, , , k], i) => { const a = (.2 + .9 * (k - .66)) * (.75 + .25 * Math.sin(t * (.4 + k) + k * 90)); l.setColorAt(i, k > .93 ? c.setRGB(a, a * 1.25, a * 1.05) : c.setRGB(a * .1, a * 1.05, a * .45)); }); l.instanceColor.needsUpdate = true; };
+})();
+const halo = x0 => { const m = new THREE.ShaderMaterial({ depthWrite: false, transparent: true, fog: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k;varying vec2 v;void main(){float d=length(v*vec2(2.,2.));gl_FragColor=vec4(vec3(.006,.13,.055)*k*pow(max(0.,1.-d),2.2),1.);}' }); const p = new THREE.Mesh(new THREE.PlaneGeometry(8, 10), m); p.position.set(x0, 3, -2.2); scene.add(p); return m.uniforms.k; };
+
 /* ---------- canvas textures ---------- */
 function canvasTex(w, h) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -78,18 +100,21 @@ const starGeo = (() => {
 
 function makeStudio(x0) {
   const g = new THREE.Group(); g.position.x = x0; scene.add(g);
-  const u = { uDis: { value: -1 } };
+  const u = { uDis: { value: -1 }, uPl: { value: -9 } }, sleds = [];
   const patch = m => {
     m.onBeforeCompile = s => {
-      s.uniforms.uDis = u.uDis;
+      s.uniforms.uDis = u.uDis; s.uniforms.uPl = u.uPl;
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vWP; uniform float uDis;
+        varying vec3 vWP; uniform float uDis,uPl;
         float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
         float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
         .replace('#include <opaque_fragment>', `
         float dz=1.; if(uDis>-.5){ float k=n3(vWP*7.)*.55+n3(vWP*19.)*.2+(1.-vWP.y/6.)*.7; dz=k-uDis*1.55; if(dz<0.)discard; outgoingLight+=vec3(.1,1.,.42)*smoothstep(.07,0.,dz)*1.6; }
+        #ifdef PULSE
+        float pz=vWP.y-uPl; outgoingLight*=1.+2.6*exp(-pz*pz*(pz>0.?9.:1.1));
+        #endif
         #include <opaque_fragment>`);
     };
     return m;
@@ -101,6 +126,7 @@ function makeStudio(x0) {
   const steel = std({ color: 0xa9b8b0, roughness: .3, metalness: .85 });
   const pad = std({ color: 0x1c2b24, roughness: .7 });
   const neon = patch(new THREE.MeshBasicMaterial({ color: NEON.clone() }));
+  neon.defines = { PULSE: 1 };
   const lamp = patch(new THREE.MeshBasicMaterial({ color: 0xffffff }));
   const slit = patch(new THREE.MeshBasicMaterial({ color: 0x0f2a1c }));
   const box = (w, h, d, x, y, z, m, r = .03, cast = true) => {
@@ -139,10 +165,10 @@ function makeStudio(x0) {
   // two reformer machines
   for (const [x, z, r] of [[-.62, .1, .16], [.12, -.15, .16]]) {
     const q = new THREE.Group(); q.position.set(x, .16, z); q.rotation.y = r; g.add(q);
-    const p = (w, h, d, a, b, c, m) => { const k = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(w, h, d) * .3), m); k.position.set(a, b, c); k.castShadow = true; q.add(k); };
+    const p = (w, h, d, a, b, c, m) => { const k = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(w, h, d) * .3), m); k.position.set(a, b, c); k.castShadow = true; q.add(k); return k; };
     p(.04, .05, 1.25, -.19, .24, 0, steel); p(.04, .05, 1.25, .19, .24, 0, steel);
     for (const a of [-.19, .19]) for (const c of [-.58, .58]) p(.04, .24, .04, a, .12, c, steel);
-    p(.36, .07, .62, 0, .3, -.1, pad); p(.34, .06, .16, 0, .36, -.42, pad); p(.05, .1, .05, -.12, .39, -.3, pad); p(.05, .1, .05, .12, .39, -.3, pad);
+    sleds.push([p(.36, .07, .62, 0, .3, -.1, pad), p(.34, .06, .16, 0, .36, -.42, pad), p(.05, .1, .05, -.12, .39, -.3, pad), p(.05, .1, .05, .12, .39, -.3, pad)].map(k => [k, k.position.z]));
     for (let i = 0; i < 4; i++) p(.012, .012, .34, -.09 + i * .06, .27, .36, steel);
     p(.42, .04, .04, 0, .56, .5, pad); p(.03, .32, .03, -.19, .4, .52, steel); p(.03, .32, .03, .19, .4, .52, steel);
   }
@@ -171,7 +197,8 @@ function makeStudio(x0) {
 
   return {
     g, setSign,
-    update(t, { lit = 1, neonK = 1, warm = 1, dis = 0, starK = 1, tw = 0 }) {
+    update(t, { lit = 1, neonK = 1, warm = 1, dis = 0, starK = 1, tw = 0, pulse = -9 }) {
+      u.uPl.value = pulse; sleds.forEach((q, i) => { const d = .13 * (1 - Math.cos(t * 1.5 + i * 2.2)) * clamp(warm); q.forEach(([k, z]) => { k.position.z = z + d; }); });
       u.uDis.value = dis > .001 ? dis : -1;
       g.visible = dis < .999; const cs = dis < .4; if (g.userData.cs !== cs) { g.userData.cs = cs; g.traverse(o => { if (o.isMesh) { o.userData.c0 ??= o.castShadow; o.castShadow = cs && o.userData.c0; } }); }
       neon.color.copy(NEON).multiplyScalar(lerp(.10, 1.3, neonK));
@@ -192,19 +219,20 @@ function makeStudio(x0) {
   };
 }
 const XL = -1.52, XR = 1.52;
-const L = makeStudio(XL), R = makeStudio(XR);
+const L = makeStudio(XL), R = makeStudio(XR), hL = halo(XL), hR = halo(XR);
 
 /* ---------- floor: blurred reflection + soft shadow ---------- */
 const refl = new THREE.WebGLRenderTarget(270, 480, { type: THREE.HalfFloatType, samples: 4 });
 const vcam = new THREE.PerspectiveCamera(); const texM = new THREE.Matrix4();
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 60), new THREE.ShaderMaterial({
-  uniforms: { r: { value: refl.texture }, m: { value: texM }, bg: { value: BG } },
+  uniforms: { r: { value: refl.texture }, m: { value: texM }, bg: { value: BG }, rg: { value: new THREE.Vector4(0, 0, 0, 0) } },
   vertexShader: 'uniform mat4 m;varying vec4 q;varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;q=m*p;gl_Position=projectionMatrix*viewMatrix*p;}',
-  fragmentShader: `uniform sampler2D r;uniform vec3 bg;varying vec4 q;varying vec3 w;void main(){vec2 u=q.xy/q.w;vec3 c=vec3(0);float s=0.;
+  fragmentShader: `uniform sampler2D r;uniform vec3 bg;uniform vec4 rg;varying vec4 q;varying vec3 w;void main(){vec2 u=q.xy/q.w;vec3 c=vec3(0);float s=0.;
     for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++){float k=exp(-float(i*i+j*j)*.16);c+=min(texture2D(r,u+vec2(float(i)*.0045,float(j)*.0045)).rgb,vec3(1.6))*k;s+=k;}
     c/=s;vec3 V=normalize(cameraPosition-w);float f=.13+.6*pow(1.-V.y,4.);float d=length(w.xz-vec2(0.,1.));
-    vec3 base=vec3(.0045,.0135,.009)*exp(-d*d*.012);gl_FragColor=vec4(mix(base+c*f,bg*bg,smoothstep(9.,24.,d)),1.);}` }));
+    vec3 base=vec3(.0045,.0135,.009)*exp(-d*d*.012);gl_FragColor=vec4(mix(base+c*f,bg*bg,smoothstep(9.,24.,d)),1.);float e=length(w.xz-rg.xy)-rg.z;gl_FragColor.rgb+=vec3(.03,.6,.2)*rg.w*(exp(-e*e*60.)+.35*exp(-e*e*(e>0.?30.:1.6)));}` }));
 floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const reflTmp = refl.clone();
 const shadow = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .55 })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = .004; shadow.receiveShadow = true; scene.add(shadow);
 function renderReflection() {
   const p = camera.position, d = new THREE.Vector3(); camera.getWorldDirection(d);
@@ -212,7 +240,7 @@ function renderReflection() {
   vcam.projectionMatrix.copy(camera.projectionMatrix); vcam.updateMatrixWorld(); vcam.matrixWorldInverse.copy(vcam.matrixWorld).invert();
   // up is flipped, so the image is a proper rotation of the mirrored view; clip below-floor geometry is not needed (nothing lives there)
   texM.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(vcam.projectionMatrix).multiply(vcam.matrixWorldInverse);
-  floor.visible = shadow.visible = false; renderer.setRenderTarget(refl); renderer.clear(); renderer.render(scene, vcam); floor.visible = shadow.visible = true;
+  floor.visible = shadow.visible = false; renderer.setRenderTarget(refl); renderer.clear(); renderer.render(scene, vcam); floor.visible = shadow.visible = true; gauss(refl, reflTmp);
 }
 
 /* ---------- glass panels ---------- */
@@ -240,6 +268,8 @@ const Q = [
   [['במודיעין', 5.35, 1], ['עם', 5.95]],
   [['שיעור', 6.05, 1], ['ניסיון', 6.35, 1]],
   [['בערב', 6.75, 1], ['וחניה?', 7.15, 1]]];
+for (const ln of Q) for (const w of ln) w[1] = warp('fine', spoken(w[0], unwarp(w[1])));
+heard = -1;
 function drawChat(t) {
   const x = chat.begin(.55), w = chat.w, m = 56;
   x.fillStyle = G; x.beginPath(); x.arc(w - m - 14, 82, 14 + 2 * Math.sin(t * 4), 0, 7); x.fill();
@@ -396,25 +426,31 @@ const CAPS = [
   { a: 8.45, b: 9.95, y: 318, s: 124, l: [['*תשובה *אחת.', 8.5, 8.8]] },
   { a: 9.95, b: 12.0, y: 318, s: 124, l: [['השני? *לא *קיים.', 10.0, 11.1]] },
   { a: 12.0, b: 15.5, y: 330, s: 142, l: [['הקטע? השני', 12.05, 12.6], ['דווקא *טוב *יותר.', 12.8, 13.4]] },
-  { a: 15.55, b: 17.2, y: 318, s: 124, l: [['אבל באתר כתוב *רק:', 15.6, 16.2]] },
-  { a: 17.2, b: 19.1, y: 318, s: 100, l: [['ויש כאלה *בלי *אתר, רק אינסטגרם', 17.25, 18.0]] },
+  { a: 15.55, b: 19.1, y: 318, s: 124, l: [['אבל באתר שלו כתוב *רק:', 15.6, 16.2]] },
   { a: 19.1, b: 24.95, y: 318, s: 124, l: [['מי שנבחר כתב *עובדות', 19.2, 20.2]] },
   { a: 25.0, b: 27.35, y: 370, s: 168, l: [['ה-AI *לא *מנחש.', 25.05, 25.7], ['הוא *מעתיק', 26.0, 26.3], ['את מה שכתבתם.', 26.55, 26.95]] },
   { a: 27.35, b: 29.15, y: 440, s: 196, l: [['מי שלא כתוב', 27.4, 27.8], ['*לא *קיים.', 28.1, 28.4]] },
   { a: 29.2, b: 30.95, y: 330, s: 142, l: [['בדקו את', 29.25, 29.45], ['העסק שלכם *הערב.', 29.6, 30.2]] },
   { a: 30.95, b: 99, y: 330, s: 160, l: [['כתבו *"AI"', 31.0, 31.35], ['בתגובות', 31.7, 31.7]] },
 ];
-function captions(t) {
+// from here on captions run on output time, so entrances keep one speed and land on the voice
+for (const c of CAPS) {
+  c.l = c.l.map(([s, t0, t1]) => { const ws = s.split(' '); return [s, ws.map((q, i) => { const at = unwarp(lerp(t0, t1, ws.length > 1 ? i / (ws.length - 1) : 0)); return at < 0 ? at : spoken(q, at) - .05; })]; });
+  c.a = Math.min(unwarp(c.a), c.l[0][1][0]); c.b = c.b > 90 ? 99 : unwarp(c.b);
+}
+CAPS.forEach((c, i) => { if (CAPS[i + 1]) c.b = Math.min(c.b, CAPS[i + 1].a + .06); });
+const spring = k => k >= 1 ? 1 : 1 - Math.exp(-6.5 * k) * Math.cos(k * 7.5);
+function captions(t, T) {
   const g = X.createLinearGradient(0, 0, 0, 760); g.addColorStop(0, 'rgba(0,6,3,.72)'); g.addColorStop(.6, 'rgba(0,6,3,.42)'); g.addColorStop(1, 'rgba(0,6,3,0)'); X.fillStyle = g; X.fillRect(0, 0, W, 760);
   X.direction = 'rtl'; X.textAlign = 'right'; X.textBaseline = 'alphabetic';
   for (const c of CAPS) {
-    if (t < c.a || t > c.b) continue; const ex = c.b > 90 ? 0 : seg(t, c.b - .22, c.b);
+    if (T < c.a || T > c.b) continue; const ex = c.b > 90 ? 0 : seg(T, c.b - .26, c.b);
     let y = c.y;
-    for (const [s, t0, t1] of c.l) {
+    for (const [s, at] of c.l) {
       const ws = s.split(' '); let sz = c.s; X.font = font(900, sz); const plain = s.replaceAll('*', ''); const mw = X.measureText(plain).width; if (mw > 930) { sz *= 930 / mw; X.font = font(900, sz); }
       let x = W / 2 + X.measureText(plain).width / 2;
-      ws.forEach((q, i) => { const k = q[0] === '*', p = k ? q.slice(1) : q, at = lerp(t0, t1, ws.length > 1 ? i / (ws.length - 1) : 0), e = out(clamp((t - at) / .32));
-        const ww = X.measureText(p).width; if (e > 0) { X.save(); X.globalAlpha = e * (1 - ex); X.translate(x - ww / 2, y + (1 - e) * 46 - ex * 30); X.scale(lerp(.9, 1, e), lerp(.9, 1, e)); X.shadowColor = k ? 'rgba(40,255,140,.5)' : 'rgba(0,0,0,.75)'; X.shadowBlur = k ? 34 : 26; X.fillStyle = k ? G : WHITE; X.fillText(p, ww / 2, 0); X.restore(); }
+      ws.forEach((q, i) => { const k = q[0] === '*', p = k ? q.slice(1) : q, d = T - at[i], e = out(clamp(d / .3)), sp = spring(clamp(d / .75)), hot = clamp(1 - d / .7) * e;
+        const ww = X.measureText(p).width; if (e > 0) { X.save(); X.globalAlpha = e * (1 - ex); X.translate(x - ww / 2, y + (1 - sp) * 54 - ex * 34); X.scale(lerp(.78, 1, sp), lerp(.78, 1, sp)); X.shadowColor = k ? 'rgba(40,255,140,.5)' : 'rgba(0,0,0,.75)'; X.shadowBlur = k ? 34 + 60 * hot : 26; X.fillStyle = k ? G : WHITE; X.fillText(p, ww / 2, 0); if (k && hot > 0) { X.globalAlpha *= hot * .6; X.fillStyle = '#d6ffe6'; X.fillText(p, ww / 2, 0); } X.restore(); }
         x -= X.measureText(p + ' ').width; });
       y += c.s * 1.1;
     }
@@ -424,15 +460,13 @@ function captions(t) {
   if (k > 0) {
     X.save(); X.globalAlpha = k; X.textAlign = 'center'; X.shadowColor = 'rgba(0,0,0,.95)'; X.shadowBlur = 30; X.fillStyle = WHITE;
     const yy = 1435 + (1 - k) * 30; const q = X.createLinearGradient(0, 1310, 0, 1720); q.addColorStop(0, 'rgba(0,6,3,0)'); q.addColorStop(.35, 'rgba(0,6,3,.72)'); q.addColorStop(.8, 'rgba(0,6,3,.72)'); q.addColorStop(1, 'rgba(0,6,3,0)'); X.save(); X.shadowBlur = 0; X.fillStyle = q; X.fillRect(0, 1310, W, 410); X.restore();
-    X.fillStyle = G; X.font = font(900, 84); X.fillText('ואשלח לכם בדיקה חינם', W / 2, yy); X.fillStyle = WHITE; X.font = font(700, 62); X.fillText('מה ה-AI יודע על העסק שלכם', W / 2, yy + 84);
-    X.globalAlpha = seg(t, 33.1, 33.5) * .8; X.font = font(500, 44); X.fillText('זיו ויסמן, מודיעין', W / 2, yy + 168); X.restore();
+    X.fillStyle = G; X.font = font(900, 84); X.fillText('ואשלח לכם בדיקה חינם', W / 2, yy); const k2 = seg(t, 33.05, 33.4, out); X.globalAlpha = k2; X.fillStyle = WHITE; X.font = font(700, 62); X.fillText('מה ה-AI יודע על העסק שלכם', W / 2, yy + 84 + (1 - k2) * 24);
+    X.globalAlpha = seg(t, 33.7, 34.1) * .8; X.font = font(500, 44); X.fillText('זיו ויסמן, מודיעין', W / 2, yy + 168); X.restore();
   }
 }
 
 /* ---------- timeline ---------- */
-// timing.json (written by voice.py) stretches the scene clock so each caption lands on its spoken word
-const timing = await fetch('/timing.json').then(r => r.ok ? r.json() : null).catch(() => null);
-const warp = (k, T) => { if (!timing) return T; const a = timing[k], x = clamp(T * 30, 0, a.length - 1), i = Math.min(a.length - 2, x | 0); return lerp(a[i], a[i + 1], x - i); };
+const sweep = (t, l) => { const h = l.find(([a, d]) => t >= a && t < a + d); return h ? lerp(-1, 8, (t - h[0]) / h[1]) : -9; };
 window.renderFrame = T => {
   const t = warp('fine', T), camT = warp('cam', T);
   const chosen = seg(t, 2.25, 2.7, out);                                    // "only one"
@@ -441,8 +475,10 @@ window.renderFrame = T => {
   const back = seg(t, 29.15, 30.5, k => k);
   const litL = clamp(1 - chosen * .85 + alive * .85 + back), litR = lerp(1, .55, seg(t, 12, 13)) + .45 * seg(t, 19, 20);
   L.setSign(t > 28.95 ? 'העסק שלכם' : 'שמאל'); R.setSign('ימין');
-  L.update(t, { lit: litL, neonK: clamp(.62 - .6 * chosen + .5 * alive + .75 * back), warm: clamp(1 - .92 * chosen + .95 * alive + back), dis: t < 29.2 ? seg(t, 27.95, 29.1, x => x) : 1 - back, starK: 1 });
-  R.update(t, { lit: litR, neonK: .62 + .38 * chosen - .5 * seg(t, 12, 13) + .5 * seg(t, 19, 20) - .6 * seg(t, 29, 30), warm: 1 - .6 * seg(t, 29, 30), starK: 1, tw: 0 });
+  L.update(t, { lit: litL, neonK: clamp(.62 - .6 * chosen + .5 * alive + .75 * back), warm: clamp(1 - .92 * chosen + .95 * alive + back), dis: t < 29.2 ? seg(t, 27.95, 29.1, x => x) : 1 - back, starK: 1, pulse: sweep(t, [[12.3, 1.5], [15.0, 1.5], [29.4, 1.3], [32.35, 1.3]]) });
+  R.update(t, { lit: litR, neonK: .62 + .38 * chosen - .5 * seg(t, 12, 13) + .5 * seg(t, 19, 20) - .6 * seg(t, 29, 30), warm: 1 - .6 * seg(t, 29, 30), starK: 1, tw: 0, pulse: sweep(t, [[.15, 1.4], [2.3, 1.1], [19.6, 1.2], [23.8, 1.3], [26.1, 1.4]]) });
+  hL.value = litL * .9 * (t < 29.2 ? 1 - seg(t, 27.95, 29) : back); hR.value = litR * (1 - .6 * seg(t, 29, 30)); city(t);
+  const rings = [[XR, 2.3], [XL, 12.7], [0, 26.0], [XL, 28.1], [XL, 30.3], [XL, 32.35]], hit = rings.findLast(q => t >= q[1]), rk = hit ? clamp((t - hit[1]) / 1.5) : 1; floor.material.uniforms.rg.value.set(hit?.[0] ?? 0, .4, .6 + 7 * out(rk), .5 * (1 - rk) ** 2);
 
   const ca = seg(t, 3.0, 3.6, out) * (1 - seg(t, 11.65, 12.25)); chat.show(ca);
   if (ca > 0) { const i = seg(t, 3.0, 4.1, out), o = seg(t, 11.5, 12.4); chat.g.position.set(o * 1.6, lerp(1.7, 2.62, i) + Math.sin(t * .9) * .02 + o * .3, 6.5); chat.g.rotation.set(lerp(-.55, -.015, i), Math.sin(t * .45) * .055 + o * .9, 0); drawChat(t); }
@@ -457,7 +493,7 @@ window.renderFrame = T => {
   camera.position.set(v[0], v[1], v[2]); camera.lookAt(v[3], v[4], v[5]); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
   renderReflection(); renderer.setRenderTarget(main); renderer.render(scene, camera);
   post(T, v[2] - v[6], 1.75, 1.12);
-  X.globalAlpha = 1; X.drawImage(renderer.domElement, 0, 0); captions(t);
+  X.globalAlpha = 1; X.drawImage(renderer.domElement, 0, 0); captions(t, T);
 };
 window.grab = (t, q = .96) => { window.renderFrame(t); return o2.toDataURL('image/jpeg', q); };
 window.ready = true;
