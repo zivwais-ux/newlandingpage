@@ -323,27 +323,62 @@ function siteHead(x, p, title) {
   for (let i = 0; i < 3; i++) { x.fillStyle = 'rgba(255,255,255,.22)'; x.beginPath(); x.arc(m + 44 + i * 36, 86, 10, 0, 7); x.fill(); }
 }
 function scan(x, p, k) { if (k <= 0 || k >= 1) return; const y = lerp(150, p.h - 20, k); const q = x.createLinearGradient(0, y - 150, 0, y); q.addColorStop(0, 'rgba(61,255,151,0)'); q.addColorStop(1, 'rgba(61,255,151,.26)'); x.fillStyle = q; x.fillRect(8, y - 150, p.w - 16, 150); x.fillStyle = G; x.fillRect(8, y, p.w - 16, 5); }
+const phone = (x, cx, cy, k, col) => { x.save(); x.translate(cx, cy); x.rotate(-.5); x.scale(k, k); x.strokeStyle = col; x.lineWidth = 15; x.lineCap = 'round'; x.beginPath(); x.moveTo(-34, 0); x.quadraticCurveTo(0, 34, 34, 0); x.stroke(); x.fillStyle = col; for (const a of [-36, 36]) { rr(x, a - 15, -17, 30, 28, 9); x.fill(); } x.restore(); };
 function drawSiteL(t) {
-  const x = siteL.begin(.3), w = siteL.w, k = seg(t, 15.7, 16.3, out);
-  siteHead(x, siteL, 'האתר של סטודיו שמאל');
-  text(x, 'חוויה של', w / 2, 330, 150, { w: 900, al: 'center', a: k }); text(x, 'גוף ונפש', w / 2, 490, 150, { w: 900, al: 'center', a: k });
-  x.fillStyle = 'rgba(255,255,255,.16)'; x.fillRect(w / 2 - 90, 560, 180, 4);
-  ['מחיר', 'שעות', 'חניה'].forEach((s, i) => {
-    const a = seg(t, 17.0 + i * .27, 17.3 + i * .27, out), y = 640 + i * 222 * .98; if (a <= 0) return;
-    x.save(); x.globalAlpha = a; x.setLineDash([16, 14]); pill(x, 54, y, w - 108, 184, 36, 'rgba(255,255,255,.025)', 'rgba(255,255,255,.3)', 4); x.setLineDash([]);
-    text(x, s, w - 104, y + 123, 92, { w: 700, col: DIM }); text(x, 'לא כתוב', 104, y + 120, 78, { w: 700, al: 'left', col: 'rgba(255,255,255,.8)' }); x.restore();
-  });
-  scan(x, siteL, clamp((t - 16.8) / 1.3)); siteL.end();
+  const x = siteL.begin(.3), w = siteL.w, h = siteL.h, m = 54, flip = seg(t, 16.6, 16.95), no = 1 - flip;
+  if (no > 0) { // the place where a website should be
+    x.save(); x.globalAlpha = no; siteHead(x, siteL, 'חיפוש: סטודיו שמאל');
+    x.setLineDash([22, 18]); pill(x, m, 190, w - 2 * m, h - 250, 44, 'rgba(255,255,255,.02)', 'rgba(255,255,255,.3)', 5); x.setLineDash([]);
+    const k = seg(t, 15.95, 16.3, out); x.globalAlpha = no * k; x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 26; x.lineCap = 'round'; const c = 95 * (.7 + .3 * k); x.beginPath(); x.moveTo(w / 2 - c, 570 - c); x.lineTo(w / 2 + c, 570 + c); x.moveTo(w / 2 + c, 570 - c); x.lineTo(w / 2 - c, 570 + c); x.stroke();
+    text(x, 'אין אתר', w / 2, 940, 190, { w: 900, al: 'center' }); x.restore();
+  }
+  if (flip > 0) {
+    x.save(); x.globalAlpha = flip; siteHead(x, siteL, 'אינסטגרם');
+    x.strokeStyle = 'rgba(61,255,151,.55)'; x.lineWidth = 7; x.beginPath(); x.arc(w - 160, 262, 88, 0, 7); x.stroke(); x.fillStyle = 'rgba(255,255,255,.12)'; x.beginPath(); x.arc(w - 160, 262, 74, 0, 7); x.fill();
+    text(x, 'ש', w - 160, 294, 92, { w: 900, al: 'center' }); text(x, 'סטודיו שמאל', w - 280, 250, 84, { w: 900 }); text(x, 'פעיל פה ושם', w - 280, 326, 58, { w: 500, col: DIM });
+    const cw = (w - 2 * m - 40) / 3;
+    for (let q = 0; q < 6; q++) { // two old posts, the rest never came
+      const a = seg(t, 16.95 + q * .07, 17.3 + q * .07, out), cx = w - m - cw - (q % 3) * (cw + 20), cy = 396 + (q / 3 | 0) * 316, full = q === 0 || q === 4; x.save(); x.globalAlpha = flip * a;
+      if (full) { pill(x, cx, cy, cw, 296, 26, 'rgba(34,82,58,1)', 'rgba(61,255,151,.4)', 4); x.fillStyle = 'rgba(200,255,225,.5)'; if (q) { x.beginPath(); x.arc(cx + cw / 2, cy + 148, 62, 0, 7); x.fill(); } else { rr(x, cx + 60, cy + 150, cw - 120, 26, 13); x.fill(); rr(x, cx + 90, cy + 112, cw - 210, 30, 13); x.fill(); rr(x, cx + 80, cy + 176, 16, 50, 6); x.fill(); rr(x, cx + cw - 96, cy + 176, 16, 50, 6); x.fill(); } }
+      else { x.setLineDash([14, 14]); pill(x, cx, cy, cw, 296, 26, 'rgba(255,255,255,.02)', 'rgba(255,255,255,.2)', 4); x.setLineDash([]); }
+      x.restore();
+    }
+    const p = seg(t, 18.1, 18.5, out); x.globalAlpha = flip * (.25 + .75 * p); pill(x, m, 1058, w - 2 * m, 236, 48, 'rgba(255,255,255,.09)', `rgba(255,255,255,${.2 + .5 * p})`, 5);
+    text(x, 'לקביעת שיעור:', w - m - 50, 1156, 74, { w: 500, col: 'rgba(255,255,255,.75)' }); text(x, 'רק בטלפון', w - m - 50, 1254, 100, { w: 900 }); phone(x, 190, 1176, 1.7 * (1 + .06 * Math.sin(t * 24) * win(t, 18.2, 19)), WHITE); x.restore();
+  }
+  siteL.end();
 }
-const FACTS = [['שיעור ניסיון 50 ש"ח', 20.75], ['ערב ב-18:00 וב-19:00', 21.95], ['חניה חינם', 23.05], ['עד 4 בקבוצה', 23.75]];
+/* what Ziv builds, 1: a site an AI can read */
+const web = makePanel(2.35, 2.75, 500), book = makePanel(2.35, 2.75, 500);
+function drawWeb(t) {
+  const x = web.begin(.75), w = web.w; siteHead(x, web, 'האתר שלכם');
+  ['שירותים', 'מחירים', 'שעות וחניה'].forEach((q, i) => { const at = 30.95 + i * .3, a = seg(t, at, at + .35, out), y = 176 + i * 390; x.save(); x.globalAlpha = .3 + .7 * a; if (a > 0) { x.shadowColor = G; x.shadowBlur = 36 * a * (1 - .6 * seg(t, at + .4, at + 1)); }
+    pill(x, 54, y, w - 108, 350, 48, `rgba(${lerp(14, 20, a)},${lerp(34, 92, a)},${lerp(25, 56, a)},1)`, `rgba(61,255,151,${.15 + .85 * a})`, 5); x.shadowBlur = 0; text(x, q, w - 104, y + 220, 128, { w: 900, a: .4 + .6 * a }); check(x, 150, y + 178, 88, a); x.restore(); });
+  scan(x, web, clamp((t - 30.75) / 1.1)); web.end();
+}
+/* 2: a booking system that answers and fills the diary by itself */
+function drawBook(t) {
+  const x = book.begin(.75), w = book.w, m = 54;
+  x.fillStyle = G; x.beginPath(); x.arc(w - m - 22, 88, 15 + 3 * Math.sin(t * 5), 0, 7); x.fill(); text(x, 'מערכת תורים AI', w - m - 58, 108, 62, { w: 700 }); text(x, 'הדמיה', m, 106, 42, { w: 500, col: DIM, al: 'left' });
+  const say = (s, at, y, mine) => { const a = seg(t, at, at + .35, out); if (a <= 0) return; x.save(); x.globalAlpha = a; x.font = font(700, 78); const bw = x.measureText(s).width + 96, bx = mine ? m : w - m - bw; pill(x, bx, y + (1 - a) * 40, bw, 142, 46, mine ? 'rgba(24,112,66,1)' : 'rgba(255,255,255,.1)', mine ? 'rgba(61,255,151,.9)' : 'rgba(255,255,255,.2)', 4); text(x, s, bx + bw - 48, y + 98 + (1 - a) * 40, 78, { w: 700 }); x.restore(); };
+  say('יש שיעור מחר בערב?', 32.55, 170); say('יש מקום ב-19:00. לקבוע?', 33.1, 338, 1); say('כן', 33.65, 506);
+  const ok = seg(t, 34.1, 34.5, out); x.fillStyle = 'rgba(61,255,151,.2)'; x.fillRect(m, 686, w - 2 * m, 3); text(x, 'היומן של מחר', w - m - 6, 768, 58, { w: 500, col: 'rgba(255,255,255,.7)' });
+  const cw = (w - 2 * m - 60) / 4;
+  ['17:00', '18:00', '19:00', '20:00'].forEach((q, i) => { const a = i === 2 ? ok : i === 1 ? 1 : 0, cx = w - m - cw - i * (cw + 20); x.save(); if (i === 2 && ok > 0) { x.shadowColor = G; x.shadowBlur = 60 * ok; }
+    pill(x, cx, 806, cw, 170, 32, i === 2 ? `rgba(${lerp(14, 28, a)},${lerp(34, 132, a)},${lerp(25, 78, a)},1)` : `rgba(${lerp(14, 18, a)},${lerp(30, 58, a)},${lerp(22, 40, a)},1)`, i === 2 ? `rgba(61,255,151,${.3 + .7 * a})` : 'rgba(255,255,255,.18)', 4 + 3 * a * (i === 2)); x.shadowBlur = 0; text(x, q, cx + cw / 2, 916, 74, { w: 900, al: 'center', a: i === 2 ? .5 + .5 * a : .45 }); x.restore(); });
+  if (ok > 0) { x.save(); x.globalAlpha = ok; x.shadowColor = G; x.shadowBlur = 50 * (1 - .5 * seg(t, 34.5, 35.2)); pill(x, m, 1030 + (1 - ok) * 50, w - 2 * m, 270, 54, 'rgba(24,116,70,1)', G, 7); x.shadowBlur = 0; text(x, 'התור נקבע', w - m - 52, 1150 + (1 - ok) * 50, 112, { w: 900 }); text(x, 'מחר ב-19:00', w - m - 52, 1250 + (1 - ok) * 50, 76, { w: 500, col: '#c9ffe0' }); check(x, 180, 1165 + (1 - ok) * 50, 104, seg(t, 34.2, 34.65)); x.restore(); }
+  book.end();
+}
+const SH = 5;
+const FACTS = [['שיעור ניסיון 50 ש"ח', 20.75], ['ערב ב-18:00 וב-19:00', 21.95], ['חניה חינם', 23.05]];
 function drawSiteR(t) {
   const x = siteR.begin(.75), w = siteR.w; siteHead(x, siteR, 'האתר של סטודיו ימין');
   FACTS.forEach(([s, at], i) => {
-    const a = seg(t, at - .12, at + .3, out), y = 176 + i * 292; x.save(); x.globalAlpha = .28 + .72 * a;
+    const a = seg(t, at - .12, at + .3, out), y = 176 + i * 390; x.save(); x.globalAlpha = .28 + .72 * a;
     if (a > 0) { x.shadowColor = G; x.shadowBlur = 40 * a * (1 - .6 * seg(t, at + .4, at + 1.2)); }
-    pill(x, 54, y, w - 108, 252, 44, `rgba(${lerp(14, 20, a)},${lerp(34, 92, a)},${lerp(25, 56, a)},1)`, `rgba(61,255,151,${.15 + .85 * a})`, 5); x.shadowBlur = 0;
-    if (a < 1) { x.save(); x.globalAlpha = .5 * (1 - a); pill(x, w - 96 - 480 + i * 60, y + 106, 480 - i * 60, 40, 20, 'rgba(255,255,255,.3)'); x.restore(); }
-    if (a > 0) { x.font = font(900, 100); const fs = Math.min(112, 100 * (w - 108 - 215) / x.measureText(s).width); text(x, s, w - 96, y + 126 + fs * .36, fs, { w: 900, a }); check(x, 138, y + 130, 74, seg(t, at + .1, at + .5)); }
+    pill(x, 54, y, w - 108, 350, 44, `rgba(${lerp(14, 20, a)},${lerp(34, 92, a)},${lerp(25, 56, a)},1)`, `rgba(61,255,151,${.15 + .85 * a})`, 5); x.shadowBlur = 0;
+    if (a < 1) { x.save(); x.globalAlpha = .5 * (1 - a); pill(x, w - 96 - 480 + i * 60, y + 155, 480 - i * 60, 40, 20, 'rgba(255,255,255,.3)'); x.restore(); }
+    if (a > 0) { x.font = font(900, 100); const fs = Math.min(112, 100 * (w - 108 - 215) / x.measureText(s).width); text(x, s, w - 96, y + 175 + fs * .36, fs, { w: 900, a }); check(x, 138, y + 178, 74, seg(t, at + .1, at + .5)); }
     x.restore();
   }); siteR.end();
 }
@@ -381,7 +416,10 @@ const KEYS = [
   [26.1,  0.3,  2.6,  18.6,  0,     4.75, 0,    1.1],
   [28.8, -0.1,  2.6,  17.9,  0,     4.75, 0,    1.1],
   [30.4, -1.3,  2.3,  13.7,  XL,    3.75, 0,    1.9],
-  [34.8, -1.75, 2.4,  12.9,  XL,    3.75, 0,    1.9]];
+  [31.2, -1.35, 2.3,  13.5,  XL,    3.75, 0,    2.8],
+  [35.2, -1.6,  2.35, 13.1,  XL,    3.75, 0,    2.8],
+  [36.4, -1.65, 2.4,  13.0,  XL,    3.75, 0,    1.9],
+  [39.8, -1.75, 2.4,  12.7,  XL,    3.75, 0,    1.9]];
 function hermite(c, t) {
   const n = KEYS.length, X = i => KEYS[i][0], Y = i => KEYS[i][c], d = i => (Y(i + 1) - Y(i)) / (X(i + 1) - X(i));
   const m = i => { if (i <= 0) return d(0); if (i >= n - 1) return d(n - 2); const a = d(i - 1), b = d(i); return a * b <= 0 ? 0 : 2 * a * b / (a + b); };
@@ -426,12 +464,15 @@ const CAPS = [
   { a: 8.45, b: 9.95, y: 318, s: 124, l: [['*תשובה *אחת.', 8.5, 8.8]] },
   { a: 9.95, b: 12.0, y: 318, s: 124, l: [['השני? *לא *קיים.', 10.0, 11.1]] },
   { a: 12.0, b: 15.5, y: 330, s: 142, l: [['הקטע? השני', 12.05, 12.6], ['דווקא *טוב *יותר.', 12.8, 13.4]] },
-  { a: 15.55, b: 19.1, y: 318, s: 124, l: [['אבל באתר שלו כתוב *רק:', 15.6, 16.2]] },
-  { a: 19.1, b: 24.95, y: 318, s: 124, l: [['מי שנבחר כתב *עובדות', 19.2, 20.2]] },
+  { a: 15.55, b: 16.65, y: 318, s: 124, l: [['אבל *אין *לו *אתר.', 15.6, 16.1]] },
+  { a: 16.65, b: 19.1, y: 318, s: 124, l: [['רק אינסטגרם וטלפון.', 16.7, 18.2]] },
+  { a: 19.1, b: 24.95, y: 318, s: 124, l: [['לראשון יש *אתר עם *עובדות', 19.2, 20.2]] },
   { a: 25.0, b: 27.35, y: 370, s: 168, l: [['ה-AI *לא *מנחש.', 25.05, 25.7], ['הוא *מעתיק', 26.0, 26.3], ['את מה שכתבתם.', 26.55, 26.95]] },
   { a: 27.35, b: 29.15, y: 440, s: 196, l: [['מי שלא כתוב', 27.4, 27.8], ['*לא *קיים.', 28.1, 28.4]] },
-  { a: 29.2, b: 30.95, y: 330, s: 142, l: [['בדקו את', 29.25, 29.45], ['העסק שלכם *הערב.', 29.6, 30.2]] },
-  { a: 30.95, b: 99, y: 330, s: 160, l: [['כתבו *"AI"', 31.0, 31.35], ['בתגובות', 31.7, 31.7]] },
+  { a: 29.2, b: 30.45, y: 330, s: 142, l: [['אני בונה', 29.25, 29.5], ['*לעסקים', 29.9, 29.9]] },
+  { a: 30.4, b: 32.35, y: 330, s: 142, l: [['*אתר שה-AI', 30.6, 30.9], ['יודע *לקרוא', 31.3, 31.6]] },
+  { a: 32.3, b: 35.95, y: 330, s: 142, l: [['ומערכת *AI', 32.4, 32.9], ['שקובעת תורים *לבד.', 33.4, 34.4]] },
+  { a: 30.95 + SH, b: 99, y: 330, s: 160, l: [['כתבו *"AI"', 31.0 + SH, 31.35 + SH], ['בתגובות', 31.7 + SH, 31.7 + SH]] },
 ];
 // from here on captions run on output time, so entrances keep one speed and land on the voice
 for (const c of CAPS) {
@@ -456,12 +497,12 @@ function captions(t, T) {
     }
   }
   // CTA promise + signature
-  const k = seg(t, 32.35, 32.8, out);
+  const k = seg(t, 32.35 + SH, 32.8 + SH, out);
   if (k > 0) {
     X.save(); X.globalAlpha = k; X.textAlign = 'center'; X.shadowColor = 'rgba(0,0,0,.95)'; X.shadowBlur = 30; X.fillStyle = WHITE;
     const yy = 1435 + (1 - k) * 30; const q = X.createLinearGradient(0, 1310, 0, 1720); q.addColorStop(0, 'rgba(0,6,3,0)'); q.addColorStop(.35, 'rgba(0,6,3,.72)'); q.addColorStop(.8, 'rgba(0,6,3,.72)'); q.addColorStop(1, 'rgba(0,6,3,0)'); X.save(); X.shadowBlur = 0; X.fillStyle = q; X.fillRect(0, 1310, W, 410); X.restore();
-    X.fillStyle = G; X.font = font(900, 84); X.fillText('ואשלח לכם בדיקה חינם', W / 2, yy); const k2 = seg(t, 33.05, 33.4, out); X.globalAlpha = k2; X.fillStyle = WHITE; X.font = font(700, 62); X.fillText('מה ה-AI יודע על העסק שלכם', W / 2, yy + 84 + (1 - k2) * 24);
-    X.globalAlpha = seg(t, 33.7, 34.1) * .8; X.font = font(500, 44); X.fillText('זיו ויסמן, מודיעין', W / 2, yy + 168); X.restore();
+    X.fillStyle = G; X.font = font(900, 84); X.fillText('ואשלח לכם בדיקה חינם', W / 2, yy); const k2 = seg(t, 33.05 + SH, 33.4 + SH, out); X.globalAlpha = k2; X.fillStyle = WHITE; X.font = font(700, 62); X.fillText('מה ה-AI יודע על העסק שלכם', W / 2, yy + 84 + (1 - k2) * 24);
+    X.globalAlpha = seg(t, 33.7 + SH, 34.1 + SH) * .8; X.font = font(500, 44); X.fillText('זיו ויסמן, מודיעין', W / 2, yy + 168); X.restore();
   }
 }
 
@@ -475,17 +516,18 @@ window.renderFrame = T => {
   const back = seg(t, 29.15, 30.5, k => k);
   const litL = clamp(1 - chosen * .85 + alive * .85 + back), litR = lerp(1, .55, seg(t, 12, 13)) + .45 * seg(t, 19, 20);
   L.setSign(t > 28.95 ? 'העסק שלכם' : 'שמאל'); R.setSign('ימין');
-  L.update(t, { lit: litL, neonK: clamp(.62 - .6 * chosen + .5 * alive + .75 * back), warm: clamp(1 - .92 * chosen + .95 * alive + back), dis: t < 29.2 ? seg(t, 27.95, 29.1, x => x) : 1 - back, starK: 1, pulse: sweep(t, [[12.3, 1.5], [15.0, 1.5], [29.4, 1.3], [32.35, 1.3]]) });
+  L.update(t, { lit: litL, neonK: clamp(.62 - .6 * chosen + .5 * alive + .75 * back), warm: clamp(1 - .92 * chosen + .95 * alive + back), dis: t < 29.2 ? seg(t, 27.95, 29.1, x => x) : 1 - back, starK: 1, pulse: sweep(t, [[12.3, 1.5], [15.0, 1.5], [29.4, 1.3], [34.1, 1.3], [32.35 + SH, 1.3]]) });
   R.update(t, { lit: litR, neonK: .62 + .38 * chosen - .5 * seg(t, 12, 13) + .5 * seg(t, 19, 20) - .6 * seg(t, 29, 30), warm: 1 - .6 * seg(t, 29, 30), starK: 1, tw: 0, pulse: sweep(t, [[.15, 1.4], [2.3, 1.1], [19.6, 1.2], [23.8, 1.3], [26.1, 1.4]]) });
   hL.value = litL * .9 * (t < 29.2 ? 1 - seg(t, 27.95, 29) : back); hR.value = litR * (1 - .6 * seg(t, 29, 30)); city(t);
-  const rings = [[XR, 2.3], [XL, 12.7], [0, 26.0], [XL, 28.1], [XL, 30.3], [XL, 32.35]], hit = rings.findLast(q => t >= q[1]), rk = hit ? clamp((t - hit[1]) / 1.5) : 1; floor.material.uniforms.rg.value.set(hit?.[0] ?? 0, .4, .6 + 7 * out(rk), .5 * (1 - rk) ** 2);
+  const rings = [[XR, 2.3], [XL, 12.7], [0, 26.0], [XL, 28.1], [XL, 30.3], [XL, 34.1], [XL, 32.35 + SH]], hit = rings.findLast(q => t >= q[1]), rk = hit ? clamp((t - hit[1]) / 1.5) : 1; floor.material.uniforms.rg.value.set(hit?.[0] ?? 0, .4, .6 + 7 * out(rk), .5 * (1 - rk) ** 2);
 
   const ca = seg(t, 3.0, 3.6, out) * (1 - seg(t, 11.65, 12.25)); chat.show(ca);
   if (ca > 0) { const i = seg(t, 3.0, 4.1, out), o = seg(t, 11.5, 12.4); chat.g.position.set(o * 1.6, lerp(1.7, 2.62, i) + Math.sin(t * .9) * .02 + o * .3, 6.5); chat.g.rotation.set(lerp(-.55, -.015, i), Math.sin(t * .45) * .055 + o * .9, 0); drawChat(t); }
   chips.forEach(({ p, at, y }, i) => { const a = win(t, at, 15.9 - i * .1, .4); p.show(a); p.g.position.y = y + (1 - seg(t, at, at + .5, out)) * -.35 + Math.sin(t * 1.3 + i) * .02; p.g.rotation.y = .1 - (1 - seg(t, at, at + .6, out)) * .9; });
-  const card = (p, xc, a, b, dir) => { const o = seg(t, b - .4, b), v = seg(t, a, a + .3, out) * (1 - seg(t, b - .2, b)); p.show(v); p.g.scale.setScalar(1 - .35 * o); const i = seg(t, a, a + .9, out) - o * .5; p.g.position.set(xc, lerp(1.2, 2.35, i) + Math.sin(t * .8 + dir) * .018, 2.8); p.g.rotation.set(lerp(-.5, -.02, i), dir * .09 + Math.sin(t * .5) * .035, 0); return v > 0; };
+  const card = (p, xc, a, b, dir, big = 1) => { const o = seg(t, b - .4, b), v = seg(t, a, a + .3, out) * (1 - seg(t, b - .2, b)); p.show(v); p.g.scale.setScalar(big * (1 - .35 * o)); const i = seg(t, a, a + .9, out) - o * .5; p.g.position.set(xc, lerp(1.2, 2.35, i) + Math.sin(t * .8 + dir) * .018, 2.8); p.g.rotation.set(lerp(-.5, -.02, i), dir * .09 + Math.sin(t * .5) * .035, 0); return v > 0; };
   if (card(siteL, XL, 15.5, 19.25, 1)) drawSiteL(t); if (card(siteR, XR, 19.45, 25.2, -1)) drawSiteR(t);
-  const ck = seg(t, 30.8, 31.2, out); cta.show(ck); if (ck > 0) { cta.g.position.set(XL, lerp(2.9, 3.42, ck) + Math.sin(t) * .012, 3.2); cta.g.rotation.set(lerp(-.7, 0, ck), Math.sin(t * .6) * .04, 0); drawCta(t); }
+  if (card(web, XL, 30.35, 32.35, 1, 1.2)) drawWeb(t); if (card(book, XL, 32.25, 35.8, -1, 1.24)) drawBook(t);
+  const ck = seg(t, 30.8 + SH, 31.2 + SH, out); cta.show(ck); if (ck > 0) { cta.g.position.set(XL, lerp(2.9, 3.42, ck) + Math.sin(t) * .012, 3.2); cta.g.rotation.set(lerp(-.7, 0, ck), Math.sin(t * .6) * .04, 0); drawCta(t - SH); }
 
   dust.position.set(Math.sin(t * .12) * .4, t * .035, 0);
   key.intensity = 420 * (1 - .35 * seg(t, 25, 26) + .3 * seg(t, 29, 30));
