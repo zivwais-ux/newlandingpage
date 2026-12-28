@@ -1,4 +1,4 @@
-import { build, business, faq, nav, plans, seo } from "@/content/site";
+import { about, build, business, faq, nav, plans, seo } from "@/content/site";
 
 // הנתונים המובנים של דף הבית (JSON-LD), כדי שגוגל יבין מי העסק, מה הוא מציע, איפה, ומה השאלות הנפוצות.
 // הכול נבנה מתוכן האתר, כך שהוא מתעדכן לבד כשהתוכן משתנה.
@@ -21,10 +21,12 @@ export function StructuredData() {
       alternateName: business.name,
       description: seo.description,
       url,
-      image: `${url}/og.png`,
+      image: `${url}/og/home.png`,
+      logo: `${url}/icon.svg`,
+      sameAs: [business.instagram],
       telephone: `+${business.whatsappNumber}`,
       email: business.email,
-      founder: { "@type": "Person", name: founder, jobTitle: "מפתח AI ומלווה עסקים" },
+      founder: { "@id": `${url}/#ziv` },
       address: { "@type": "PostalAddress", addressLocality: "מודיעין", addressCountry: "IL" },
       areaServed: [
         { "@type": "City", name: "מודיעין" },
@@ -41,6 +43,19 @@ export function StructuredData() {
           ...build.examples.map((e) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: e.system, description: e.gives } })),
         ],
       },
+    },
+    {
+      "@type": "Person",
+      "@id": `${url}/#ziv`,
+      name: founder,
+      jobTitle: "מפתח AI ומלווה עסקים",
+      url,
+      image: `${url}${about.photoSrc}`,
+      sameAs: [business.instagram],
+      alumniOf: { "@type": "CollegeOrUniversity", name: "האוניברסיטה העברית בירושלים" },
+      hasCredential: { "@type": "EducationalOccupationalCredential", name: about.credentials[0].title },
+      knowsAbout: seo.keywords,
+      worksFor: { "@id": `${url}/#business` },
     },
     {
       "@type": "FAQPage",

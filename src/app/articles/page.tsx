@@ -3,12 +3,17 @@ import Link from "next/link";
 import { articlesPage, readingMinutes } from "@/content/articles";
 import { business, nav } from "@/content/site";
 import { validateArticles } from "@/lib/content";
+import { share } from "@/lib/share";
 
 export const metadata: Metadata = {
   title: articlesPage.title,
-  description: "מדריכים ומאמרים על AI לעסקים קטנים: בניית דף נחיתה עם Claude, בוט וואטסאפ לעסק, ומה אפשר לשפר בעסק בעצמכם.",
-  alternates: { canonical: "/articles" },
-  openGraph: { title: `${articlesPage.title} | ${nav.wordmark}`, url: "/articles" },
+  description: "מדריכים ומאמרים על AI לעסקים קטנים: בוט וואטסאפ, אוטומציות, CRM, ChatGPT לעסק ודף נחיתה עם Claude.",
+  ...share(
+    "/articles",
+    `${articlesPage.title} | ${nav.wordmark}`,
+    "מדריכים ומאמרים על AI לעסקים קטנים: בוט וואטסאפ, אוטומציות, CRM, ChatGPT לעסק ודף נחיתה עם Claude.",
+    "articles",
+  ),
 };
 
 // עמוד המאמרים: לא בתפריט העליון, רק בקישור מהפוטר. כרטיס לכל מאמר.

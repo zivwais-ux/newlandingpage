@@ -61,6 +61,11 @@ export function Footer() {
             </a>
           </li>
           <li>
+            <a href={business.instagram} className="link" target="_blank" rel="noopener me" dir="ltr">
+              Instagram
+            </a>
+          </li>
+          <li>
             <Link href="/articles" className="link">
               {footer.articles}
             </Link>

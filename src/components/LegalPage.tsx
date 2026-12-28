@@ -1,8 +1,17 @@
 import Link from "next/link";
 import { legalUpdated, type LegalDoc } from "@/content/legal";
+import { business, nav } from "@/content/site";
 
 // תבנית משותפת לתקנון, למדיניות הפרטיות ולהצהרת הנגישות: כותרת, תאריך עדכון, פתיחה וסעיפים.
-export function LegalPage({ doc }: { doc: LegalDoc }) {
+export function LegalPage({ doc, path }: { doc: LegalDoc; path: string }) {
+  const crumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: nav.wordmark, item: `${business.siteUrl}/` },
+      { "@type": "ListItem", position: 2, name: doc.title, item: `${business.siteUrl}${path}` },
+    ],
+  };
   return (
     <main id="main" className="legal">
       <Link href="/" className="link">
@@ -39,6 +48,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
           הצהרת נגישות
         </Link>
       </nav>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
     </main>
   );
 }

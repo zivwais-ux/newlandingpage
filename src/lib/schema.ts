@@ -95,6 +95,7 @@ export const contentSchema = z.object({
     email: todoOr(z.string().email()),
     area: todoOr(text),
     siteUrl: z.string().url(),
+    instagram: z.string().url().startsWith("https://www.instagram.com/"),
   }),
   analytics: z.object({
     gaId: z.union([z.literal(""), z.string().regex(/^G-[A-Z0-9]+$/)]),
@@ -176,7 +177,13 @@ export const contentSchema = z.object({
       .length(4, "יש ארבעה מסלולים")
       .refine((items) => new Set(items.map((i) => i.id)).size === items.length, "מזהי המסלולים חייבים להיות ייחודיים"),
   }),
-  faq: z.object({ title: text, items: z.array(z.object({ tab: text.max(12), q: text, a: text })).min(1) }),
+  faq: z.object({
+    title: text,
+    allArticles: text.max(30),
+    items: z
+      .array(z.object({ tab: text.max(12), q: text, a: text, more: z.object({ label: text.max(48), href: z.string().regex(/^\/articles\/[a-z0-9-]+$/) }).optional() }))
+      .min(1),
+  }),
   contact: z.object({
     title: text,
     text: text,

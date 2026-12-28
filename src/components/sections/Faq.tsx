@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { faq } from "@/content/site";
 
 export function Faq() {
@@ -27,9 +28,17 @@ export function Faq() {
                 </span>
               </summary>
               <p>{item.a}</p>
+              {"more" in item && item.more && (
+                <Link href={item.more.href} className="link faq__more">
+                  {item.more.label} ←
+                </Link>
+              )}
             </details>
           ))}
         </div>
+        <Link href="/articles" className="link faq__all">
+          {faq.allArticles} ←
+        </Link>
       </div>
     </section>
   );

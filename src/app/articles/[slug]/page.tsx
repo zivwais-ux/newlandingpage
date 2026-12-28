@@ -6,6 +6,7 @@ import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { articleBySlug, articles, articlesPage, readingMinutes } from "@/content/articles";
 import { business, nav } from "@/content/site";
 import { validateArticles } from "@/lib/content";
+import { share } from "@/lib/share";
 
 export const dynamicParams = false;
 
@@ -20,9 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: a.title,
     description: a.description,
     keywords: a.keywords,
-    alternates: { canonical: `/articles/${a.slug}` },
-    openGraph: { type: "article", title: a.title, description: a.description, url: `/articles/${a.slug}`, publishedTime: a.published },
-    twitter: { title: a.title, description: a.description },
+    ...share(`/articles/${a.slug}`, a.title, a.description, a.slug, "article"),
   };
 }
 
@@ -48,8 +47,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         inLanguage: "he-IL",
         keywords: a.keywords.join(", "),
         mainEntityOfPage: url,
-        image: `${business.siteUrl}/og.png`,
-        author: { "@type": "Person", name: author, url: business.siteUrl },
+        image: `${business.siteUrl}/og/${a.slug}.png`,
+        author: { "@type": "Person", "@id": `${business.siteUrl}/#ziv`, name: author, url: business.siteUrl, sameAs: [business.instagram] },
         publisher: { "@type": "Organization", name: nav.wordmark, url: business.siteUrl },
       },
       {

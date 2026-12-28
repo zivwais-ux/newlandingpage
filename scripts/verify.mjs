@@ -321,7 +321,7 @@ try {
     await lp.close();
   }
 
-  // מאמרים: קישור בפוטר בלבד (לא בתפריט העליון), עמוד עם 5 כרטיסים, וכל מאמר שלם
+  // מאמרים: קישור בפוטר בלבד (לא בתפריט העליון), עמוד עם 8 כרטיסים, וכל מאמר שלם
   {
     const links = await page.evaluate(() => ({
       footer: !!document.querySelector('footer a[href="/articles"]'),
@@ -336,7 +336,7 @@ try {
         cards: [...document.querySelectorAll(".acard a")].map((a) => a.getAttribute("href")),
         side: document.documentElement.scrollWidth > innerWidth,
       }));
-      check(`${width}px: עמוד המאמרים: כותרת אחת ו-5 כרטיסים, בלי גלילה הצידה`, list.h1 === 1 && list.cards.length === 5 && !list.side, JSON.stringify(list));
+      check(`${width}px: עמוד המאמרים: כותרת אחת ו-8 כרטיסים, בלי גלילה הצידה`, list.h1 === 1 && list.cards.length === 8 && !list.side, JSON.stringify(list));
       for (const href of list.cards) {
         await ap.goto(URL_.replace(/\/$/, "") + href, { waitUntil: "networkidle" });
         const art = await ap.evaluate(() => ({
@@ -567,6 +567,36 @@ try {
   check("SEO: נתונים מובנים לעסק ולשאלות הנפוצות", seo.types.includes("ProfessionalService") && seo.types.includes("FAQPage") && seo.faq === seo.faqOnPage, JSON.stringify(seo.types));
   const seoFiles = await Promise.all(["robots.txt", "sitemap.xml"].map((f) => fetch(URL_ + f).then((r) => r.text())));
   check("SEO: robots.txt ומפת אתר עם ארבעת הדפים", seoFiles[0].includes("Sitemap:") && ["/terms", "/privacy", "/accessibility"].every((x) => seoFiles[1].includes(x)));
+
+  // SEO across the site: each page its own share title and image (which exists), the founder as a Person, home links to articles, llms.txt and 404
+  {
+    const sp = await browser.newPage();
+    const pages = ["", "articles", "articles/chatgpt-for-small-business", "terms", "privacy", "accessibility"];
+    const shares = [];
+    for (const path of pages) {
+      await sp.goto(URL_ + path, { waitUntil: "domcontentloaded" });
+      const m = await sp.evaluate(() => ({ title: document.title, ogTitle: document.querySelector('meta[property="og:title"]')?.content ?? "", ogImage: document.querySelector('meta[property="og:image"]')?.content ?? "", tw: document.querySelector('meta[name="twitter:image"]')?.content ?? "" }));
+      const img = m.ogImage ? new URL(m.ogImage).pathname : "";
+      const ok = img ? (await fetch(URL_ + img.slice(1))).status === 200 : false;
+      shares.push({ path, ...m, img, ok });
+    }
+    const imgs = shares.map((x) => x.img);
+    check("SEO: לכל עמוד תמונת שיתוף משלו שקיימת, וכותרת שיתוף משלו", shares.every((x) => x.ok && x.img.startsWith("/og/") && x.tw) && new Set(imgs).size === imgs.length && new Set(shares.map((x) => x.ogTitle)).size === shares.length, JSON.stringify(shares.map(({ path, ogTitle, img, ok }) => ({ path, ogTitle, img, ok }))));
+    await sp.goto(URL_, { waitUntil: "domcontentloaded" });
+    const person = await sp.evaluate(() => {
+      const nodes = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((x) => { const d = JSON.parse(x.textContent); return d["@graph"] ?? [d]; });
+      const p = nodes.find((n) => n["@type"] === "Person");
+      const b = nodes.find((n) => n["@type"] === "ProfessionalService");
+      return { alumni: p?.alumniOf?.name ?? "", sameAs: p?.sameAs ?? [], bizSameAs: b?.sameAs ?? [], logo: b?.logo ?? "", founder: b?.founder?.["@id"] ?? "" };
+    });
+    check("SEO: זיו כ-Person עם השכלה ואינסטגרם, והעסק עם לוגו ו-sameAs", person.alumni.includes("העברית") && person.sameAs.some((u) => u.includes("instagram.com")) && person.bizSameAs.length > 0 && person.logo && person.founder.endsWith("#ziv"), JSON.stringify(person));
+    const homeLinks = await sp.evaluate(() => [...document.querySelectorAll("main a[href^='/articles']")].map((a) => a.getAttribute("href")));
+    check("SEO: הדף הראשי מקשר למאמרים מתוך השאלות הנפוצות", homeLinks.filter((h) => h.startsWith("/articles/")).length >= 3 && homeLinks.includes("/articles"), homeLinks.join(" | "));
+    const llms = await fetch(URL_ + "llms.txt").then((r) => r.text());
+    const nf = await fetch(URL_ + "404.html").then((r) => r.text());
+    check("SEO: llms.txt עם המאמרים, ועמוד 404 שמכוון הלאה", llms.includes("## מאמרים") && llms.includes("/articles/") && nf.includes("העמוד הזה לא נמצא") && nf.includes('href="/articles"'));
+    await sp.close();
+  }
 
   // the accessibility widget: opens by keyboard, each setting puts its class on <html>, survives a reload, Esc closes
   const aw = await browser.newPage({ viewport: { width: 390, height: 844 } });

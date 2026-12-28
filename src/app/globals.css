@@ -2652,6 +2652,17 @@ html.a11y-still .clients__view {
 .faq__card[open] .faq__minus {
   display: inline;
 }
+/* a small link from an answer to the article that goes deeper */
+.faq__more {
+  display: inline-block;
+  margin: 0 24px 14px;
+  font-weight: 500;
+}
+.faq__all {
+  display: inline-block;
+  margin-top: 22px;
+  font-weight: 500;
+}
 .faq__card p {
   padding: 2px 24px 12px;
   max-width: 50ch;
@@ -2668,6 +2679,9 @@ html.a11y-still .clients__view {
   }
   .faq__card p {
     padding-inline: 40px;
+  }
+  .faq__more {
+    margin-inline: 40px;
   }
 }
 

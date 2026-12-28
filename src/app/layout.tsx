@@ -25,9 +25,9 @@ export const metadata: Metadata = {
     siteName: nav.wordmark,
     locale: "he_IL",
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: seo.title }],
+    images: [{ url: "/og/home.png", width: 1200, height: 630, alt: seo.title }],
   },
-  twitter: { card: "summary_large_image", title: seo.title, description: seo.description, images: ["/og.png"] },
+  twitter: { card: "summary_large_image", title: seo.title, description: seo.description, images: ["/og/home.png"] },
 };
 
 export const viewport: Viewport = { themeColor: "#f8f8f8" };

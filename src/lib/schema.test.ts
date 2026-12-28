@@ -138,9 +138,9 @@ describe("footerMessageSchema (תיבת ההודעה בפוטר)", () => {
 });
 
 describe("המאמרים (articles.ts)", () => {
-  it("עוברים את הסכמה: חמישה מאמרים, בלי מחירים, לפחות 600 מילים", () => {
+  it("עוברים את הסכמה: שמונה מאמרים, בלי מחירים, לפחות 600 מילים", () => {
     expect(() => validateArticles()).not.toThrow();
-    expect(articles).toHaveLength(5);
+    expect(articles).toHaveLength(8);
     for (const a of articles) {
       expect(articleWords(a)).toBeGreaterThanOrEqual(600);
       expect(JSON.stringify(a)).not.toMatch(/₪|ש"ח|בחברה גדולה/);

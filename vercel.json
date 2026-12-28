@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "ziv-ai-lessons.vercel.app" }],
+      "destination": "https://zivsolution.com/:path*",
+      "permanent": true
+    }
+  ]
+}
