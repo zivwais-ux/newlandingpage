@@ -12,7 +12,7 @@ export const business = {
   email: "zivwais@gmail.com",
   area: "מודיעין והסביבה, אזור המרכז",
   // הכתובת שבה האתר חי. כשיהיה דומיין משלו, מחליפים כאן בלבד (קנוני, מפת אתר, שיתוף ברשתות).
-  siteUrl: "https://ziv-ai-lessons.vercel.app",
+  siteUrl: "https://zivsolution.com",
 };
 
 export const analytics = {

@@ -563,7 +563,7 @@ try {
       faqOnPage: document.querySelectorAll(".faq__card").length,
     };
   });
-  check("SEO: כתובת קנונית, מילות מפתח ושיתוף ברשתות על הכתובת האמיתית", seo.canonical.startsWith("https://ziv-ai-lessons.vercel.app") && seo.keywords.includes("אוטומציה לעסקים") && seo.ogUrl.startsWith("https://ziv-ai-lessons.vercel.app"), JSON.stringify(seo));
+  check("SEO: כתובת קנונית, מילות מפתח ושיתוף ברשתות על הכתובת האמיתית", seo.canonical.startsWith("https://zivsolution.com") && seo.keywords.includes("אוטומציה לעסקים") && seo.ogUrl.startsWith("https://zivsolution.com"), JSON.stringify(seo));
   check("SEO: נתונים מובנים לעסק ולשאלות הנפוצות", seo.types.includes("ProfessionalService") && seo.types.includes("FAQPage") && seo.faq === seo.faqOnPage, JSON.stringify(seo.types));
   const seoFiles = await Promise.all(["robots.txt", "sitemap.xml"].map((f) => fetch(URL_ + f).then((r) => r.text())));
   check("SEO: robots.txt ומפת אתר עם ארבעת הדפים", seoFiles[0].includes("Sitemap:") && ["/terms", "/privacy", "/accessibility"].every((x) => seoFiles[1].includes(x)));
