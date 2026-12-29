@@ -321,7 +321,7 @@ try {
     await lp.close();
   }
 
-  // מאמרים: קישור בפוטר בלבד (לא בתפריט העליון), עמוד עם 8 כרטיסים, וכל מאמר שלם
+  // מאמרים: קישור בפוטר בלבד (לא בתפריט העליון), עמוד עם 9 שירותים ו-9 מאמרים, וכל עמוד שלם
   {
     const links = await page.evaluate(() => ({
       footer: !!document.querySelector('footer a[href="/articles"]'),
@@ -336,20 +336,22 @@ try {
         cards: [...document.querySelectorAll(".acard a")].map((a) => a.getAttribute("href")),
         side: document.documentElement.scrollWidth > innerWidth,
       }));
-      check(`${width}px: עמוד המאמרים: כותרת אחת ו-8 כרטיסים, בלי גלילה הצידה`, list.h1 === 1 && list.cards.length === 8 && !list.side, JSON.stringify(list));
+      check(`${width}px: עמוד המאמרים: כותרת אחת, 9 שירותים ו-9 מאמרים, בלי גלילה הצידה`, list.h1 === 1 && list.cards.length === 18 && !list.side, JSON.stringify(list));
       for (const href of list.cards) {
         await ap.goto(URL_.replace(/\/$/, "") + href, { waitUntil: "networkidle" });
         const art = await ap.evaluate(() => ({
           h1: document.querySelectorAll("h1").length,
           desc: (document.querySelector('meta[name="description"]')?.content || "").length,
           canonical: document.querySelector('link[rel="canonical"]')?.href || "",
-          ld: [...document.querySelectorAll('script[type="application/ld+json"]')].some((s) => s.textContent.includes('"Article"')),
+          ld: [...document.querySelectorAll('script[type="application/ld+json"]')].some((s) => /"@type":"(Article|Service)"/.test(s.textContent)),
           wa: document.querySelectorAll('.article__end a[href*="wa.me"]').length,
           more: document.querySelectorAll(".article__more .acard a").length,
+          links: document.querySelectorAll(".article a.article__link").length,
+          raw: /\]\(/.test(document.body.innerText),
           price: /₪/.test(document.body.innerText),
           side: document.documentElement.scrollWidth > innerWidth,
         }));
-        check(`${width}px: ${href}: כותרת, תיאור, קנוני, Article, וואטסאפ ו-2 מאמרים נוספים`, art.h1 === 1 && art.desc > 50 && art.canonical.endsWith(href) && art.ld && art.wa === 1 && art.more === 2 && !art.price && !art.side, JSON.stringify(art));
+        check(`${width}px: ${href}: כותרת, תיאור, קנוני, נתונים מובנים, וואטסאפ, 2 עמודים נוספים וקישורים בטקסט`, art.h1 === 1 && art.desc > 50 && art.canonical.endsWith(href) && art.ld && art.wa === 1 && art.more === 2 && art.links >= 1 && !art.raw && !art.price && !art.side, JSON.stringify(art));
       }
       await ap.close();
     }

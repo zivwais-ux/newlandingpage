@@ -2,7 +2,7 @@ import Image from "next/image";
 import { clients } from "@/content/site";
 
 // "הוכחות מהשטח": פס שנע לאט מתחת להירו. כל כרטיס: ההמלצה, התוצאה בשטח, ובתחתית הלוגו (או האות הראשונה) ושם העסק;
-// ההמלצה מופיעה במקום התיאור כשיש המלצה מאושרת בתוכן. העותק השני רק משלים את הלולאה ומוסתר מקוראי מסך.
+// מתחת להמלצה, שורה אחת שמסבירה מה נבנה. כרטיס בלי המלצה מציג רק את מה שנבנה. העותק השני רק משלים את הלולאה ומוסתר מקוראי מסך.
 function Cards({ hidden = false }: { hidden?: boolean }) {
   return (
     <ul className="clients__list" aria-hidden={hidden || undefined}>
@@ -15,6 +15,11 @@ function Cards({ hidden = false }: { hidden?: boolean }) {
             </svg>
             {c.result}
           </p>
+          {c.quote && (
+            <p className="client__built">
+              <span>מה נבנה:</span> {c.built}
+            </p>
+          )}
           <div className="client__who">
             {c.logo ? (
               <Image src={c.logo} alt={hidden ? "" : `הלוגו של ${c.name}`} width={240} height={240} className="client__mark client__mark--logo" />

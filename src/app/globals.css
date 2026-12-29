@@ -2247,9 +2247,9 @@ html.a11y-still .clients__view {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  width: clamp(290px, 28vw, 400px);
-  padding: 64px 24px 18px;
+  gap: 10px;
+  width: clamp(330px, 34vw, 480px);
+  padding: 52px 24px 13px;
   background: var(--white);
   border-radius: calc(var(--r) * 0.6);
   border-start-start-radius: 0;
@@ -2297,6 +2297,14 @@ html.a11y-still .clients__view {
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+/* what was built, in one short line under the stamp */
+.client__built {
+  font-size: var(--step-small);
+  line-height: 1.45;
+}
+.client__built span {
+  font-weight: 600;
 }
 .client__who {
   display: flex;
@@ -3221,6 +3229,16 @@ html.a11y-still .clients__view {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+/* two groups on the page: the services, then the articles */
+.articles__group {
+  margin-top: clamp(44px, 5vw, 72px);
+  font-size: var(--step-statement);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.articles__group + .articles__grid {
+  margin-top: 20px;
+}
 /* a card per article: white, one square corner like every card on the site, the tag in sage */
 .acard__link {
   height: 100%;
@@ -3313,6 +3331,11 @@ html.a11y-still .clients__view {
   font-size: var(--step-statement);
   font-weight: 600;
   line-height: 1.2;
+}
+/* a link inside the text: clearly a link, in the site green */
+.article__body .article__link {
+  color: var(--accent);
+  font-weight: 500;
 }
 .article__list {
   display: grid;

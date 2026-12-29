@@ -201,7 +201,7 @@ export const contentSchema = z.object({
   clients: z.object({
     title: text.max(30),
     items: z
-      .array(z.object({ name: text.max(24), result: text.max(24), logo: imagePath.optional(), built: text.max(100), quote: text.max(160).optional() }))
+      .array(z.object({ name: text.max(24), result: text.max(24), logo: imagePath.optional(), built: text.max(80), quote: text.max(160).optional() }))
       .length(6, "בפס יש שישה עסקים"),
   }),
   testimonials: z.object({
@@ -262,6 +262,7 @@ const articleBlock = z.discriminatedUnion("type", [
   z.object({ type: z.literal("prompt"), label: text.max(30), text: articleText }),
 ]);
 export const articleSchema = z.object({
+  kind: z.literal("service").optional(),
   slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "כתובת המאמר באנגלית, באותיות קטנות ומקפים"),
   title: articleText.max(80),
   description: articleText.max(160, "תיאור ל-SEO עד 160 תווים"),
