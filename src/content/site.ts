@@ -18,6 +18,7 @@ export const business = {
 };
 
 export const analytics = {
+  gtmId: "GTM-NNF4LQQV", // Google Tag Manager, נטען בכל העמודים. ריק = לא נטען
   gaId: "", // [למלא – מזהה Google Analytics, למשל G-XXXXXXX]
   metaPixelId: "", // [למלא – מזהה Meta Pixel]
 };

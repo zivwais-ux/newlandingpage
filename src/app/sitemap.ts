@@ -16,7 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${url}/articles`, lastModified: latest, changeFrequency: "weekly", priority: 0.7 },
     ...articlePages.map((a) => ({ url: `${url}/articles/${a.slug}`, lastModified: a.published, changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${url}/terms`, lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${url}/privacy`, lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${url}/privacy`, lastModified: "2026-12-29", changeFrequency: "yearly", priority: 0.3 },
     { url: `${url}/accessibility`, lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.3 },
   ];
 }

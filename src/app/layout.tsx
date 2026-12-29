@@ -62,6 +62,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         {children}
         <A11yWidget />
+        {analytics.gtmId && (
+          <Script id="gtm" strategy="afterInteractive">
+            {`window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments)};gtag('js',new Date());(function(w,d,s,l,i){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f)})(window,document,'script','dataLayer','${analytics.gtmId}');`}
+          </Script>
+        )}
         {analytics.gaId && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${analytics.gaId}`} strategy="afterInteractive" />

@@ -35,6 +35,17 @@ const results = [];
 const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail });
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ["--no-sandbox"] });
+// Tag Manager is answered locally with an empty script, so the checks never reach the real statistics
+const newPage = browser.newPage.bind(browser);
+let gtmLoads = 0;
+browser.newPage = async (options) => {
+  const p = await newPage(options);
+  await p.route("https://www.googletagmanager.com/**", (r) => {
+    if (r.request().url().endsWith("/gtm.js?id=GTM-NNF4LQQV")) gtmLoads++;
+    return r.fulfill({ status: 200, contentType: "text/javascript", body: "" });
+  });
+  return p;
+};
 try {
   // 1. התמונות: אותם קבצים בדיוק, ואותן תמונות באותם מקומות בדף
   const baseline = JSON.parse(readFileSync(join(ROOT, "tests/images-baseline.json"), "utf8"));
@@ -549,6 +560,16 @@ try {
     return { afterHero: sec.previousElementSibling === null && document.querySelector("header").nextElementSibling?.id === "main", first: document.querySelector("main").firstElementChild === sec, names, quotes: sec.querySelectorAll("q").length };
   });
   check("הוכחות מהשטח: שישה עסקים ממש מתחת להירו, עם המלצה מכל אחד", cl.first && cl.names.length === 6 && new Set(cl.names).size === 6 && cl.quotes === 12, JSON.stringify(cl));
+
+  // Google Tag Manager: loaded once on every kind of page, with the start event that page-view tags wait for
+  for (const path of ["", "articles", "articles/whatsapp-bot", "privacy"]) {
+    const gp = await browser.newPage();
+    const before = gtmLoads;
+    await gp.goto(URL_ + path, { waitUntil: "networkidle" });
+    const layer = await gp.evaluate(() => (window.dataLayer ?? []).map((x) => x.event ?? x[0]));
+    check(`Tag Manager נטען פעם אחת: /${path}`, gtmLoads - before === 1 && layer.filter((e) => e === "gtm.js").length === 1, JSON.stringify({ loads: gtmLoads - before, layer }));
+    await gp.close();
+  }
 
   // SEO: canonical, keywords, structured data for the business and the FAQ, sitemap and robots
   await page.goto(URL_);

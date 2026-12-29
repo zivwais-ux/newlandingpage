@@ -98,6 +98,7 @@ export const contentSchema = z.object({
     instagram: z.string().url().startsWith("https://www.instagram.com/"),
   }),
   analytics: z.object({
+    gtmId: z.union([z.literal(""), z.string().regex(/^GTM-[A-Z0-9]+$/)]),
     gaId: z.union([z.literal(""), z.string().regex(/^G-[A-Z0-9]+$/)]),
     metaPixelId: z.union([z.literal(""), z.string().regex(/^\d+$/)]),
   }),
