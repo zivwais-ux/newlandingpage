@@ -27,6 +27,7 @@ export function GET() {
     `- אימייל: ${business.email}`,
     `- אתר: ${url}`,
     `- אינסטגרם: ${business.instagram}`,
+    `- לינקדאין: ${business.linkedin}`,
     "",
   ].join("\n");
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });

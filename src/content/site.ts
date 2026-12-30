@@ -15,6 +15,7 @@ export const business = {
   siteUrl: "https://zivsolution.com",
   // פרופילים ציבוריים: מקושרים בפוטר ובנתונים המובנים (sameAs), כדי שגוגל יקשר אותם לאתר.
   instagram: "https://www.instagram.com/zivwaisman/",
+  linkedin: "https://www.linkedin.com/in/ziv-waisman-375025424/",
 };
 
 export const analytics = {

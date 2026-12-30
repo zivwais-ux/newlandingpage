@@ -589,7 +589,7 @@ try {
       const b = nodes.find((n) => n["@type"] === "ProfessionalService");
       return { alumni: p?.alumniOf?.name ?? "", sameAs: p?.sameAs ?? [], bizSameAs: b?.sameAs ?? [], logo: b?.logo ?? "", founder: b?.founder?.["@id"] ?? "" };
     });
-    check("SEO: זיו כ-Person עם השכלה ואינסטגרם, והעסק עם לוגו ו-sameAs", person.alumni.includes("העברית") && person.sameAs.some((u) => u.includes("instagram.com")) && person.bizSameAs.length > 0 && person.logo && person.founder.endsWith("#ziv"), JSON.stringify(person));
+    check("SEO: זיו כ-Person עם השכלה, אינסטגרם ולינקדאין, והעסק עם לוגו ו-sameAs", person.alumni.includes("העברית") && person.sameAs.some((u) => u.includes("instagram.com")) && person.sameAs.some((u) => u.includes("linkedin.com/in/")) && person.bizSameAs.length > 0 && person.logo && person.founder.endsWith("#ziv"), JSON.stringify(person));
     const homeLinks = await sp.evaluate(() => [...document.querySelectorAll("main a[href^='/articles']")].map((a) => a.getAttribute("href")));
     check("SEO: הדף הראשי מקשר למאמרים מתוך השאלות הנפוצות", homeLinks.filter((h) => h.startsWith("/articles/")).length >= 3 && homeLinks.includes("/articles"), homeLinks.join(" | "));
     const llms = await fetch(URL_ + "llms.txt").then((r) => r.text());

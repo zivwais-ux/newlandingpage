@@ -96,6 +96,7 @@ export const contentSchema = z.object({
     area: todoOr(text),
     siteUrl: z.string().url(),
     instagram: z.string().url().startsWith("https://www.instagram.com/"),
+    linkedin: z.string().url().startsWith("https://www.linkedin.com/in/"),
   }),
   analytics: z.object({
     gaId: z.union([z.literal(""), z.string().regex(/^G-[A-Z0-9]+$/)]),

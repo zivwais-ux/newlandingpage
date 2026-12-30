@@ -48,7 +48,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         keywords: a.keywords.join(", "),
         mainEntityOfPage: url,
         image: `${business.siteUrl}/og/${a.slug}.png`,
-        author: { "@type": "Person", "@id": `${business.siteUrl}/#ziv`, name: author, url: business.siteUrl, sameAs: [business.instagram] },
+        author: { "@type": "Person", "@id": `${business.siteUrl}/#ziv`, name: author, url: business.siteUrl, sameAs: [business.instagram, business.linkedin] },
         publisher: { "@type": "Organization", name: nav.wordmark, url: business.siteUrl },
       },
       {
