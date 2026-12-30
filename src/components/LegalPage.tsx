@@ -18,7 +18,7 @@ export function LegalPage({ doc, path }: { doc: LegalDoc; path: string }) {
         חזרה לדף הראשי
       </Link>
       <h1>{doc.title}</h1>
-      <p className="legal__date">עודכן לאחרונה: {legalUpdated}</p>
+      <p className="legal__date">עודכן לאחרונה: {doc.updated ?? legalUpdated}</p>
       <p className="legal__intro">{doc.intro}</p>
       <div className="legal__body">
         {doc.sections.map((s, i) => (

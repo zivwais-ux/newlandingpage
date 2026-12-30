@@ -35,6 +35,17 @@ const results = [];
 const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail });
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ["--no-sandbox"] });
+// Tag Manager is answered locally with an empty script, so the checks never reach the real statistics
+const newPage = browser.newPage.bind(browser);
+let gtmLoads = 0;
+browser.newPage = async (options) => {
+  const p = await newPage(options);
+  await p.route("https://www.googletagmanager.com/**", (r) => {
+    if (r.request().url().endsWith("/gtm.js?id=GTM-NNF4LQQV")) gtmLoads++;
+    return r.fulfill({ status: 200, contentType: "text/javascript", body: "" });
+  });
+  return p;
+};
 try {
   // 1. התמונות: אותם קבצים בדיוק, ואותן תמונות באותם מקומות בדף
   const baseline = JSON.parse(readFileSync(join(ROOT, "tests/images-baseline.json"), "utf8"));
@@ -321,7 +332,7 @@ try {
     await lp.close();
   }
 
-  // מאמרים: קישור בפוטר בלבד (לא בתפריט העליון), עמוד עם 8 כרטיסים, וכל מאמר שלם
+  // מאמרים: קישור בפוטר בלבד (לא בתפריט העליון), עמוד עם 9 שירותים ו-9 מאמרים, וכל עמוד שלם
   {
     const links = await page.evaluate(() => ({
       footer: !!document.querySelector('footer a[href="/articles"]'),
@@ -336,20 +347,22 @@ try {
         cards: [...document.querySelectorAll(".acard a")].map((a) => a.getAttribute("href")),
         side: document.documentElement.scrollWidth > innerWidth,
       }));
-      check(`${width}px: עמוד המאמרים: כותרת אחת ו-8 כרטיסים, בלי גלילה הצידה`, list.h1 === 1 && list.cards.length === 8 && !list.side, JSON.stringify(list));
+      check(`${width}px: עמוד המאמרים: כותרת אחת, 9 שירותים ו-9 מאמרים, בלי גלילה הצידה`, list.h1 === 1 && list.cards.length === 18 && !list.side, JSON.stringify(list));
       for (const href of list.cards) {
         await ap.goto(URL_.replace(/\/$/, "") + href, { waitUntil: "networkidle" });
         const art = await ap.evaluate(() => ({
           h1: document.querySelectorAll("h1").length,
           desc: (document.querySelector('meta[name="description"]')?.content || "").length,
           canonical: document.querySelector('link[rel="canonical"]')?.href || "",
-          ld: [...document.querySelectorAll('script[type="application/ld+json"]')].some((s) => s.textContent.includes('"Article"')),
+          ld: [...document.querySelectorAll('script[type="application/ld+json"]')].some((s) => /"@type":"(Article|Service)"/.test(s.textContent)),
           wa: document.querySelectorAll('.article__end a[href*="wa.me"]').length,
           more: document.querySelectorAll(".article__more .acard a").length,
+          links: document.querySelectorAll(".article a.article__link").length,
+          raw: /\]\(/.test(document.body.innerText),
           price: /₪/.test(document.body.innerText),
           side: document.documentElement.scrollWidth > innerWidth,
         }));
-        check(`${width}px: ${href}: כותרת, תיאור, קנוני, Article, וואטסאפ ו-2 מאמרים נוספים`, art.h1 === 1 && art.desc > 50 && art.canonical.endsWith(href) && art.ld && art.wa === 1 && art.more === 2 && !art.price && !art.side, JSON.stringify(art));
+        check(`${width}px: ${href}: כותרת, תיאור, קנוני, נתונים מובנים, וואטסאפ, 2 עמודים נוספים וקישורים בטקסט`, art.h1 === 1 && art.desc > 50 && art.canonical.endsWith(href) && art.ld && art.wa === 1 && art.more === 2 && art.links >= 1 && !art.raw && !art.price && !art.side, JSON.stringify(art));
       }
       await ap.close();
     }
@@ -547,6 +560,16 @@ try {
     return { afterHero: sec.previousElementSibling === null && document.querySelector("header").nextElementSibling?.id === "main", first: document.querySelector("main").firstElementChild === sec, names, quotes: sec.querySelectorAll("q").length };
   });
   check("הוכחות מהשטח: שישה עסקים ממש מתחת להירו, עם המלצה מכל אחד", cl.first && cl.names.length === 6 && new Set(cl.names).size === 6 && cl.quotes === 12, JSON.stringify(cl));
+
+  // Google Tag Manager: loaded once on every kind of page, with the start event that page-view tags wait for
+  for (const path of ["", "articles", "articles/whatsapp-bot", "privacy"]) {
+    const gp = await browser.newPage();
+    const before = gtmLoads;
+    await gp.goto(URL_ + path, { waitUntil: "networkidle" });
+    const layer = await gp.evaluate(() => (window.dataLayer ?? []).map((x) => x.event ?? x[0]));
+    check(`Tag Manager נטען פעם אחת: /${path}`, gtmLoads - before === 1 && layer.filter((e) => e === "gtm.js").length === 1, JSON.stringify({ loads: gtmLoads - before, layer }));
+    await gp.close();
+  }
 
   // SEO: canonical, keywords, structured data for the business and the FAQ, sitemap and robots
   await page.goto(URL_);

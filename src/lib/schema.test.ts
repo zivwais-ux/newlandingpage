@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import * as content from "@/content/site";
 import { validateArticles, validateContent } from "./content";
+import { services } from "@/content/services";
+import { stripLinks, textParts } from "./links";
 import { articles, articleWords } from "@/content/articles";
 import { contentSchema, footerMessageSchema, leadSchema, normalizeIsraeliPhone, toWhatsAppNumber } from "./schema";
 
@@ -138,12 +140,26 @@ describe("footerMessageSchema (תיבת ההודעה בפוטר)", () => {
 });
 
 describe("המאמרים (articles.ts)", () => {
-  it("עוברים את הסכמה: שמונה מאמרים, בלי מחירים, לפחות 600 מילים", () => {
+  it("עוברים את הסכמה: תשעה מאמרים, בלי מחירים, לפחות 600 מילים", () => {
     expect(() => validateArticles()).not.toThrow();
-    expect(articles).toHaveLength(8);
+    expect(articles).toHaveLength(9);
     for (const a of articles) {
       expect(articleWords(a)).toBeGreaterThanOrEqual(600);
       expect(JSON.stringify(a)).not.toMatch(/₪|ש"ח|בחברה גדולה/);
     }
+  });
+  it("עמודי השירותים: תשעה, בלי מחירים, לפחות 250 מילים, וכל אחד מקשר למאמר על המחיר", () => {
+    expect(services).toHaveLength(9);
+    for (const a of services) {
+      expect(a.kind).toBe("service");
+      expect(articleWords(a)).toBeGreaterThanOrEqual(250);
+      expect(JSON.stringify(a)).not.toMatch(/₪|ש"ח/);
+      expect(JSON.stringify(a)).toContain("(/articles/ai-system-cost)");
+    }
+  });
+  it("קישור בתוך טקסט מפורק נכון, וסוגריים מרובעים רגילים נשארים טקסט", () => {
+    expect(textParts("לפני [כאן](/articles/x) אחרי")).toEqual([{ text: "לפני " }, { text: "כאן", href: "/articles/x" }, { text: " אחרי" }]);
+    expect(textParts("לעסק של [סוג העסק]")).toEqual([{ text: "לעסק של [סוג העסק]" }]);
+    expect(stripLinks("[א](https://n8n.io) ב")).toBe("א ב");
   });
 });

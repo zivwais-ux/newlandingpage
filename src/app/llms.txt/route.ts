@@ -1,4 +1,5 @@
 import { articles } from "@/content/articles";
+import { services } from "@/content/services";
 import { about, build, business, hero, nav, plans } from "@/content/site";
 
 export const dynamic = "force-static";
@@ -18,6 +19,9 @@ export function GET() {
     "",
     "## מסלולים",
     ...plans.items.map((p) => `- ${p.name}: ${p.text}`),
+    "",
+    "## הסבר על כל שירות",
+    ...services.map((a) => `- [${a.title}](${url}/articles/${a.slug}): ${a.description}`),
     "",
     "## מאמרים",
     ...articles.map((a) => `- [${a.title}](${url}/articles/${a.slug}): ${a.description}`),

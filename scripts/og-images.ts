@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
 import { articles, articlesPage } from "../src/content/articles";
+import { services } from "../src/content/services";
 import { hero, nav } from "../src/content/site";
 import { accessibility, privacy, terms } from "../src/content/legal";
 
@@ -44,6 +45,7 @@ const jobs: [string, string, string, string][] = [
   ["home", hero.titleLines.join(" "), "מערכות AI לעסקים", nav.tagline],
   ["articles", "מדריכים ומאמרים על AI לעסקים קטנים", articlesPage.title, nav.tagline],
   ...articles.map((a) => [a.slug, a.title, a.tag, "מאמר מאת זיו ויסמן"] as [string, string, string, string]),
+  ...services.map((a) => [a.slug, a.title, a.tag, nav.tagline] as [string, string, string, string]),
   ["terms", terms.title, "מסמכים", nav.tagline],
   ["privacy", privacy.title, "מסמכים", nav.tagline],
   ["accessibility", accessibility.title, "מסמכים", nav.tagline],
